@@ -37,9 +37,9 @@
 
 国立国会図書館デジタルコレクションの官報画像を使うときは、転記前に書誌の注記（IIIFマニフェストの書誌情報を含む）を確認します。「原本汚損」「非可読」等の記載があれば、指定されたコマ・頁・段を画像で開き、収録する本文のどの字に当たるかを照合してください。
 
-- 同じ号の官報の別の複製で読めた場合は、その字を官報の字として転記します。
-- 官報で読めない場合は、入手できる御署名原本等の該当箇所を確かめます。その資料で読めた字を採用するときは、見えている部分とも合うことを確かめ、`glyphs.yaml` に `illegible`、`basis: otherSource` として、官報とその資料の両方の箇所を記録します。
-- 字を決められない場合は本文に〓（U+3013）を置き、`glyphs.yaml` に `illegible` として該当箇所と根拠を記録します。詳しくは[字体注記仕様のGLYPH-02・06・07](https://github.com/law-of-japan/loj-spec/blob/main/spec/loj-glyphs/v1alpha1/01-glyphs.md)を参照してください。
+- 同じ号の官報の別の複製で読めた場合は、その字を官報の字として転記します。その字に `illegible` は付けません。読めた複製は `history.yaml` に別のSource（`kind: promulgation`）として登録し、`title` に官報の号と複製を識別できる所蔵・撮影情報を書きます。その版の `text.sources` からもこのSourceを指します。
+- 官報で読めない場合は、入手できる御署名原本等の該当箇所を確かめます。その資料で読めた字を採用するときは、見えている部分とも合うことを確かめ、その資料を `history.yaml` の別のSourceとして登録します。`glyphs.yaml` に `illegible`、`basis: otherSource` として、`evidence` から、官報で読めない箇所と、ほかの原典で読めた箇所をそれぞれのSourceで指します。
+- 字を決められない場合は本文に〓（U+3013）を置き、`glyphs.yaml` に `illegible` として該当箇所と根拠を記録します。官報で見えている部分とほかの原典の字が合わない場合や、原典の間で字が食い違う場合は、官報正誤を確認します。正誤があればその訂正を反映し、見つからなければ〓の注記に加えて、その版の `text.variances` に食い違いを `verification: disputed` として記録します。詳しくは[字体注記仕様のGLYPH-02・05・06・07](https://github.com/law-of-japan/loj-spec/blob/main/spec/loj-glyphs/v1alpha1/01-glyphs.md)を参照してください。
 
 従来の形式の既存のリポジトリの本文（旧本文）を下書きにするときは、[旧本文を下書きにするとき](migrating-legacy-repositories.md#旧本文を下書きにするとき)を参照してください。
 
