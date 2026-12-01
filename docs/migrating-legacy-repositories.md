@@ -25,6 +25,46 @@
 - `blob/master/…`等の既存のリンクを壊さないように、旧`master`は残し、新しい正本は`main`ブランチに置きます。旧`master`が規定のブランチであれば、`main`を新しく作り、規定のブランチを`main`に切り替えます。
 - 従来の`not_entered_into_force`ブランチ等、旧`master`以外の既存のブランチも、同様に凍結して残します。
 
+### `main`の始め方
+
+- `main`は、親のないコミットから始めます。旧コミットには、残した旧`master`から到達できます（REB-08）。起点のコミットは、新しい法令リポジトリと同じく、READMEだけを置き、`LoJ-Change: revisionAdd`と宣言します（[リポジトリの作成](creating-a-repository.md#リポジトリの作成)）。
+
+  ```sh
+  git switch --orphan main
+  # 旧masterのファイルは作業ツリーから消えるので、README.mdを新しく作る
+  git add README.md
+  git commit -m "法令の基礎情報をREADMEに記載する" -m "LoJ-Change: revisionAdd"
+  ```
+
+- 旧コミットの上に`main`を始めることもできますが、その場合は、変更検査に旧履歴の境界（`main`の最初のコミットの親）を毎回与える必要があります（CHG-03）。境界は、ファイルやコミットメッセージから推定されません。境界を与えずに検査すると、旧コミットが宣言のないコミットとして、`main`の最初のコミットが範囲の外の変更として、不合格になります（CHG-02、CHG-03）。追加の設定が要らないように、これから移すリポジトリでは親のないコミットから始めてください。
+- 既に旧コミットの上に`main`を始めて公開したリポジトリでは、`main`を作り直しません。作り直すには、mainブランチにforce pushすることになるためです（[ブランチの取り扱い](committing-and-merging.md#ブランチの取り扱い)）。
+
+旧コミットの上に`main`を始めたリポジトリでは、[検証のワークフロー](creating-a-repository.md#検証のワークフローとgitattributes)の`legacy-boundary`に旧履歴の境界の完全なSHAを書き、`change-base`にも同じSHAを書きます。PRでも`main`へのpushでも手動の実行でも、`main`の最初のコミットから検査するためです（`legacy-boundary`は、`change-base`と一緒にしか与えられません）。次は、[19500502-law-131](https://github.com/law-of-japan/19500502-law-131)の設定です。
+
+```yaml
+# .github/workflows/validate.yml
+name: Validate
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  law:
+    uses: law-of-japan/loj-validator/.github/workflows/validate-law.yml@f8a0e550cae2fa7556ee880f3b4c1eea7e130d8c
+    with:
+      validator-ref: f8a0e550cae2fa7556ee880f3b4c1eea7e130d8c
+      # Validate every canonical commit, including on manual runs and initial pushes.
+      change-base: 3fcc2b5caf59801f6e64e0355f3c038f5e3989ef
+      legacy-boundary: 3fcc2b5caf59801f6e64e0355f3c038f5e3989ef
+```
+
+境界は、`main`で最初に`LoJ-Change`を宣言したコミットの親です。そのコミットを`<最初のコミット>`として、`git rev-parse <最初のコミット>^`で完全なSHAを確かめられます。境界の根拠は、仕様の[DDR-031](https://github.com/law-of-japan/loj-spec/blob/main/docs/design-decisions/031-legacy-boundary.md)を参照してください。
+
 ## 旧本文を下書きにするとき
 
 従来の形式の既存のリポジトリの本文（旧本文）も、下書きとしてだけ使えます。旧本文を版の本文の根拠にはせず、`text.sources`にも挙げません（REB-03）。旧本文を下書きにした版は、e-Govの本文を下書きにする場合と同じく、版ごとに原典資料と字ごとに照合して直し、照合したかどうかを`text.glyphCheck`に記録します。旧本文と原典の差は、再構築報告（rebuild.yaml）の`differences`に記録します（REBR-05）。改正後の版は、旧本文の改正後の全文から起こさず、基礎の版に改正の原典を当てはめて作ります（REB-03、REB-05）。
