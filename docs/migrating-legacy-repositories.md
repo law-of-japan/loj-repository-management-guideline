@@ -27,7 +27,12 @@
 
 ### `main`の始め方
 
-- `main`は、親のないコミットから始めます。旧コミットには、残した旧`master`から到達できます（REB-08）。起点のコミットには、新しい法令リポジトリと同じく、`README.md`、`history.yaml`の全体、最初の版の版パッケージ、検証のワークフローと`.gitattributes`を置き、さらに再構築報告（`rebuild.yaml`）の全体を置いて、`LoJ-Change: revisionAdd`と`LoJ-Revisions`を宣言します（[リポジトリの作成](creating-a-repository.md#リポジトリの作成)の3、4）。
+- `main`は、親のないコミットから始めます。旧コミットには、残した旧`master`から到達できます（REB-08）。起点のコミットは、新しい法令リポジトリと同じく作り（[リポジトリの作成](creating-a-repository.md#リポジトリの作成)の3、4）、次のファイルを置いて、`LoJ-Change: revisionAdd`と`LoJ-Revisions`を宣言します。
+  - `README.md`と、`history.yaml`の全体
+  - 最初の版の版パッケージ（`versions/<revision_id>/`）。本文を収録する版（`text.status`が`complete`・`partial`）にだけ置きます。先行する版があることは確かめられても原典から本文を起こせない場合等に、本文のない版（`text.status: absent`）を記録したときは、その版には版パッケージを置いてはいけません（HIST-08）。
+  - 再構築報告（`rebuild.yaml`）の全体
+  - 検証のワークフローと`.gitattributes`
+- 次の見本は、旧リポジトリに`main`ブランチがない場合（旧来の規定のブランチが`master`の場合）のものです。旧来の規定のブランチが`main`であれば、その`main`も凍結の対象なので、`git switch --orphan main`は同じ名前のブランチがあるため失敗し、`origin/main`へのpushも凍結した履歴への非fast-forwardのpushになります。この場合は、見本のまま進めず、旧来のリンクを保てる正本の公開先（ブランチ名、登録台帳のRecordの`repository`に書く正本ブランチ）を、このガイドラインのリポジトリのissueで決めてから進めてください。
 
   ```sh
   git switch --orphan main
@@ -35,9 +40,11 @@
   git add .
   git commit -m "祝日法の制定時の版を再構築する" -m "LoJ-Change: revisionAdd
   LoJ-Revisions: 7k2m9q4x"
+  # pushする前に、ローカルで検査器を実行し、すべてに合格することを確かめる
   git push -u origin main
   ```
 
+- 起点はPRを通らず、`main`を作るpushではCIが変更検査を行いません。`git commit`と`git push`の間に、ローカルで[loj-validator](https://github.com/law-of-japan/loj-validator#次期仕様の使い方)を実行し、L0・L1・L3、`--base`を省いた変更検査（最初のコミットからの検査）、再構築報告の検査（`--check rebuild`）のすべてに合格することを確かめてください。例えば、`rebuild.yaml`の`mappings`が`history.yaml`にないRevisionを指していると、公開した後に再構築報告の検査で失敗します。
 - 旧コミットの上に`main`を始めることもできますが、その場合は、変更検査に旧履歴の境界（`main`の最初のコミットの親）を毎回与える必要があります（CHG-03）。境界は、ファイルやコミットメッセージから推定されません。境界を与えずに検査すると、baseを与えなければ旧コミットが宣言のないコミットとして不合格になり（CHG-03）、旧コミットをbaseに与えても`main`の最初のコミットが範囲の外の変更として不合格になります（CHG-02）。追加の設定が要らないように、これから移すリポジトリでは親のないコミットから始めてください。
 - 既に旧コミットの上に`main`を始めて公開したリポジトリでは、`main`を作り直しません。作り直すには、mainブランチにforce pushすることになるためです（[ブランチの取り扱い](committing-and-merging.md#ブランチの取り扱い)）。
 
