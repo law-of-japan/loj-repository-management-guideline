@@ -119,4 +119,4 @@ docs/sources/** -text
 
 `change-base`の式は、ブランチを作ったpushと手動の実行では空になり、そのときは変更検査を行いません。
 
-従来の形式の既存のリポジトリから移し、旧コミットの上に`main`を始めたリポジトリでは、`change-base`と`legacy-boundary`に旧履歴の境界を書きます（[既存のリポジトリの`master`ブランチ](migrating-legacy-repositories.md#既存のリポジトリのmasterブランチ)）。
+従来の形式の既存のリポジトリから移し、旧コミットの上に`main`を始めたリポジトリでは、`change-base`と`legacy-boundary`に旧履歴の境界を書きます（[`main`の始め方](migrating-legacy-repositories.md#mainの始め方)）。
