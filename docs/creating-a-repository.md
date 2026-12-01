@@ -18,7 +18,15 @@
 ## リポジトリの作成
 
 1. 登録台帳のリポジトリに、そのRecordのファイル`records/<Record ID>.yaml`を作り、`repository`に法令リポジトリの場所と正本ブランチ（`main`）を書きます（REG-01、REG-02）。番号主張や外部識別子は、原典で確かめた根拠と共に記録します（REG-03、REG-05）。
-2. 法令リポジトリを、Record IDと同じ名称で作成します。初めにGitHubのリポジトリ作成機能によってREADME.mdのみを作成し、規定のブランチを`main`にします。これを起点のコミットとして、作業ブランチを切ってください（[コミットし、マージするとき](committing-and-merging.md)）。
+2. GitHubでRecord IDと同じ名称の空のリポジトリを作ります。README、.gitignore、ライセンスの自動生成はすべてオフにします。
+3. ローカルの空のディレクトリでGit 2.28以降の `git init -b main` を実行し、法令の題名と法令番号を書いた `README.md` を作ります。法令リポジトリの起点のコミットは、READMEだけでも `revisionAdd` と宣言します（CHG-03）。この時点では版を加えないため、`LoJ-Revisions` は省きます。
+
+   ```sh
+   git add README.md
+   git commit -m "法令の基礎情報をREADMEに記載する" -m "LoJ-Change: revisionAdd"
+   ```
+
+4. 組織のルールセットがある場合は、起点のpushを行える担当者を事前に確認します。作成したGitHubリポジトリを `origin` として登録し、`git push -u origin main` で起点のコミットを公開します。GitHubの既定のブランチが `main` であることを確認します。リポジトリで直接pushを制限するブランチ保護を設定する場合は、この時点で設定します。そこから作業ブランチを切ってください。以後の変更は[PRでマージします](committing-and-merging.md)。
 
 本文を収録しない法令（改正法等）で、関係の起点になるだけのものは、登録台帳への登録だけでよく、法令リポジトリを作らなくてかまいません。
 
