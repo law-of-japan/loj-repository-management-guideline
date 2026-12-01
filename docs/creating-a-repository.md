@@ -93,7 +93,7 @@
     - `rebuild.yaml`を置かない新しい法令リポジトリ（再構築報告の検査の対象がない）
     - 本文のない版（`text.status: absent`）だけの法令リポジトリ（L0・L1の対象がない）
 
-    loj-validatorが対象のない検査を扱えるようになるまで、これらのリポジトリでは、ワークフローをブランチ保護の必須のチェックにしないでください。ジョブが失敗したときは、artifactの`summary.json`と各検査のJSON（`rebuild.json`等）を開き、失敗が対象のない検査（結果が`notApplicable`だけのもの）によるものだけであることを確かめてからマージします。
+    loj-validatorが対象のない検査を扱えるようになるまで（[law-of-japan/loj-validator#84](https://github.com/law-of-japan/loj-validator/issues/84)）、これらのリポジトリでは、ワークフローをブランチ保護の必須のチェックにしないでください。ジョブが失敗したときは、artifactの`summary.json`と各検査のJSON（`rebuild.json`等）を開き、失敗が対象のない検査（結果が`notApplicable`だけのもの）によるものだけであることを確かめてからマージします。
   - 入力と検査の細部は、loj-validatorの[法令リポジトリの共通CI](https://github.com/law-of-japan/loj-validator/blob/main/docs/reusable-workflow.md)を参照してください。
 - `.gitattributes`は、YAMLのファイル、`versions/`の下のファイル、原典の画像等（`docs/sources/`に置く場合）を改行の変換から外し、Markdown、Python、JSONのファイルの改行をLFに揃えます（`versions/`の下のMarkdownも、後の行が優先されるためLFに揃います）。Windows等で取り出してコミットしても、記録したバイト列が変わらないようにするためです（[文字保存方針](../CONTRIBUTING.md#文字保存方針)）。
 - ワークフローと`.gitattributes`は、[起点のコミット](#リポジトリの作成)に、最初の版と一緒に置きます。ワークフローは、`history.yaml`のないリポジトリを検査できません。
