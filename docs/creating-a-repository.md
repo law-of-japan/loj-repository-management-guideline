@@ -19,14 +19,21 @@
 
 1. 登録台帳のリポジトリに、そのRecordのファイル`records/<Record ID>.yaml`を作り、`repository`に法令リポジトリの場所と正本ブランチ（`main`）を書きます（REG-01、REG-02）。番号主張や外部識別子は、原典で確かめた根拠と共に記録します（REG-03、REG-05）。
 2. GitHubでRecord IDと同じ名称の空のリポジトリを作ります。README、.gitignore、ライセンスの自動生成はすべてオフにします。
-3. ローカルの空のディレクトリでGit 2.28以降の `git init -b main` を実行し、法令の題名と法令番号を書いた `README.md` を作ります。法令リポジトリの起点のコミットは、READMEだけでも `revisionAdd` と宣言します（CHG-03）。この時点では版を加えないため、`LoJ-Revisions` は省きます。
+3. ローカルの空のディレクトリでGit 2.28以降の `git init -b main` を実行し、最初の版までを起点のコミットに置きます。起点のコミットは、次のファイルを持ち、`LoJ-Change: revisionAdd`と、`LoJ-Revisions`に最初の版のrevision_idを宣言します。
+   - 法令の題名と法令番号を書いた`README.md`
+   - `history.yaml`の全体（最上位のフィールドと、最初の版のRevision、関係、Source）。それだけで仕様に適合する履歴マニフェストにします（`revisions`は一つ以上）。
+   - 最初の版の版パッケージ（`versions/<revision_id>/`）。本文を収録する版（`text.status`が`complete`・`partial`）にだけ置きます。本文のない版（`origin: coverageStart`、`text.status: absent`等）には、版パッケージを置いてはいけません（HIST-08）。
+   - [検証のワークフローと`.gitattributes`](#検証のワークフローとgitattributes)
 
    ```sh
-   git add README.md
-   git commit -m "法令の基礎情報をREADMEに記載する" -m "LoJ-Change: revisionAdd"
+   git add .
+   git commit -m "祝日法の制定時の版を加える" -m "LoJ-Change: revisionAdd
+   LoJ-Revisions: 7k2m9q4x"
    ```
 
-4. 組織のルールセットがある場合は、起点のpushを行える担当者を事前に確認します。作成したGitHubリポジトリを `origin` として登録し、`git push -u origin main` で起点のコミットを公開します。GitHubの既定のブランチが `main` であることを確認します。リポジトリで直接pushを制限するブランチ保護を設定する場合は、この時点で設定します。そこから作業ブランチを切ってください。以後の変更は[PRでマージします](committing-and-merging.md)。
+   `history.yaml`の最上位のフィールド（`schemaVersion`、`record`、`coverage`、`termination`等）をファイルごと作れる`revisionAdd`は、最初のコミットだけです（CHG-02）。起点をREADMEだけにすると、後の`revisionAdd`では最上位のフィールドを作れず、最上位のフィールドだけを`metadata`で先に作ると、`revisions`が空の、仕様に適合しない記録版が`main`の履歴に残ります（HIST-02）。そのため、起点のコミットに最初の版までを置き、mainブランチのどのコミットの記録版も、それだけで検査できるようにします。
+4. 起点はPRを通らず、CIも起点のコミットの変更検査を行いません（[検証のワークフローと`.gitattributes`](#検証のワークフローとgitattributes)）。pushする前に、ローカルで[loj-validator](https://github.com/law-of-japan/loj-validator#次期仕様の使い方)を実行し、L3と、`--base`を省いた変更検査（最初のコミットからの検査）に合格することを確かめてください。本文を収録する版がある場合は、L0・L1にも合格することを確かめます。本文のない版だけの起点では、L0・L1の対象がなく、検査器は終了コード3（合格した対象なし）を返します。
+5. 組織のルールセットがある場合は、起点のpushを行える担当者を事前に確認します。作成したGitHubリポジトリを `origin` として登録し、`git push -u origin main` で起点のコミットを公開します。GitHubの既定のブランチが `main` であることを確認します。リポジトリで直接pushを制限するブランチ保護を設定する場合は、この時点で設定します。そこから作業ブランチを切ってください。以後の変更は[PRでマージします](committing-and-merging.md)。
 
 本文を収録しない法令（改正法等）で、関係の起点になるだけのものは、登録台帳への登録だけでよく、法令リポジトリを作らなくてかまいません。
 
@@ -37,6 +44,9 @@
 ```text
 <法令リポジトリ>/
   README.md                    # その法令の基礎情報（表示用）
+  .gitattributes               # バイト列を保つための設定
+  .github/workflows/
+    validate.yml               # 検証のワークフロー
   history.yaml                 # 履歴マニフェスト
   rebuild.yaml                 # 再構築報告（既存のリポジトリから移したRecordだけ）
   versions/
@@ -62,9 +72,64 @@
   - 既存のリポジトリから原典による再構築で移したRecordにだけ置く、作業の記録です。
 - README.md
   - 表示のための基礎情報です。README.mdの内容を、参照の解決や同一性の判断に使ってはいけません。
+- .gitattributes、.github/workflows/validate.yml
+  - 正本のデータの外のファイルです（CHG-01）。置き方は、[検証のワークフローと`.gitattributes`](#検証のワークフローとgitattributes)を参照してください。
 
 本文を収録していない法令で法令リポジトリを持つ場合は、`history.yaml`だけを置き、`versions/`を置かなくてかまいません（HIST-01）。
 
 完全な例として、仕様の適合ケースの正例（[hist-001](https://github.com/law-of-japan/loj-spec/tree/main/conformance/loj-history/v1alpha1/valid/hist-001/repo)、国民の祝日に関する法律）を参照してください。
 
 各ファイルの書き方は、[本文・データを書くとき](writing-data.md)を参照してください。
+
+## 検証のワークフローと`.gitattributes`
+
+法令リポジトリには、検証のワークフロー（`.github/workflows/validate.yml`）と`.gitattributes`を置きます。ワークフローがないと、PRで検査器が動かず、仕様に適合しないデータや変更の種類の宣言の誤りを、マージする前に見つけられません。
+
+- `validate.yml`は、[loj-validator](https://github.com/law-of-japan/loj-validator)の再利用ワークフロー`validate-law.yml`を呼びます。
+  - `uses`の`@`の後と`validator-ref`には、loj-validatorの同じコミットの完全なSHA（40桁）を書きます。ブランチ名、タグ、短いSHAは使いません。検査器が変わると結果が変わるため、どの検査器で検査したかを固定するためです。二つのSHAが食い違っても自動では検出されないので、更新するときは両方を同時に書き換えます。
+  - `change-base`には、PRではbaseのコミット、`main`へのpushでは直前の`main`のコミットのSHAを渡します。これで、変更検査（CHG-01〜03）がPRとmainブランチの各コミットを検査します。Squashマージで確定したコミットメッセージは、PRの時点では検査できないため、`main`へのpushでも検査します。
+  - この見本は、作業ブランチが最新の`main`から切られていることを前提にします。作業ブランチを切った後に別のPRが`main`に入ると、PRのbaseのコミットが作業ブランチの祖先でなくなり、変更検査が設定の誤りで失敗します（`change-base`は検査するコミットの祖先でなければなりません）。そのときは、作業ブランチを最新の`main`にrebaseしてpushし直し、検査をやり直してください。作業ブランチへのforce pushはかまいません（force pushを禁じているのはmainブランチです）。
+  - 見本の`f8a0e55`の共通CIは、L0・L1・L3と再構築報告の検査（`--check rebuild`）を、対象の有無によらず必ず実行し、対象のない検査の結果（`notApplicable`だけで、終了コード3）もジョブの失敗とします。そのため、次のリポジトリでは、データが正しくてもジョブが失敗します。
+    - `rebuild.yaml`を置かない新しい法令リポジトリ（再構築報告の検査の対象がない）
+    - 本文のない版（`text.status: absent`）だけの法令リポジトリ（L0・L1の対象がない）
+
+    loj-validatorが対象のない検査を扱えるようになるまで（[law-of-japan/loj-validator#84](https://github.com/law-of-japan/loj-validator/issues/84)）、これらのリポジトリでは、ワークフローをブランチ保護の必須のチェックにしないでください。ジョブが失敗したときは、artifactの`summary.json`と各検査のJSON（`rebuild.json`等）を開き、失敗が対象のない検査（結果が`notApplicable`だけのもの）によるものだけであることを確かめてからマージします。
+  - 入力と検査の細部は、loj-validatorの[法令リポジトリの共通CI](https://github.com/law-of-japan/loj-validator/blob/main/docs/reusable-workflow.md)を参照してください。
+- `.gitattributes`は、YAMLのファイル、`versions/`の下のファイル、原典の画像等（`docs/sources/`に置く場合）を改行の変換から外し、Markdown、Python、JSONのファイルの改行をLFに揃えます（`versions/`の下のMarkdownも、後の行が優先されるためLFに揃います）。Windows等で取り出してコミットしても、記録したバイト列が変わらないようにするためです（[文字保存方針](../CONTRIBUTING.md#文字保存方針)）。
+- ワークフローと`.gitattributes`は、[起点のコミット](#リポジトリの作成)に、最初の版と一緒に置きます。ワークフローは、`history.yaml`のないリポジトリを検査できません。
+- 後でこの二つのファイルだけを加える、または更新するコミットは、`LoJ-Change: auxiliary`と宣言します（[変更の種類の宣言](committing-and-merging.md#変更の種類の宣言)）。
+
+見本は次のとおりです（[18960427-law-89](https://github.com/law-of-japan/18960427-law-89)の設定。検査器のSHAだけを、`legacy-boundary`の入力を持つ版に改めたもの）。新しく置くときは、SHAをその時点で使うloj-validatorのコミットに置き換えてください。
+
+```yaml
+# .github/workflows/validate.yml
+name: Validate
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  law:
+    uses: law-of-japan/loj-validator/.github/workflows/validate-law.yml@f8a0e550cae2fa7556ee880f3b4c1eea7e130d8c
+    with:
+      validator-ref: f8a0e550cae2fa7556ee880f3b4c1eea7e130d8c
+      change-base: ${{ github.event.pull_request.base.sha || (!github.event.created && github.event.before) || '' }}
+```
+
+```text
+# .gitattributes
+# Preserve recorded source bytes across Windows and other checkouts.
+versions/** -text
+*.yaml -text
+*.md text eol=lf
+*.py text eol=lf
+*.json text eol=lf
+docs/sources/** -text
+```
+
+`change-base`の式は、ブランチを作ったpush（起点のコミットを公開するpushを含みます）と手動の実行では空になり、そのときは変更検査を行いません。起点のコミットの変更検査は、pushする前にローカルで行います（[リポジトリの作成](#リポジトリの作成)の4）。
+
+従来の形式の既存のリポジトリから移し、旧コミットの上に`main`を始めたリポジトリでは、`change-base`と`legacy-boundary`に旧履歴の境界を書きます（[`main`の始め方](migrating-legacy-repositories.md#mainの始め方)）。

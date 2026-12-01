@@ -25,6 +25,55 @@
 - `blob/master/…`等の既存のリンクを壊さないように、旧`master`は残し、新しい正本は`main`ブランチに置きます。旧`master`が規定のブランチであれば、`main`を新しく作り、規定のブランチを`main`に切り替えます。
 - 従来の`not_entered_into_force`ブランチ等、旧`master`以外の既存のブランチも、同様に凍結して残します。
 
+### `main`の始め方
+
+- `main`は、親のないコミットから始めます。旧コミットには、残した旧`master`から到達できます（REB-08）。起点のコミットは、新しい法令リポジトリと同じく作り（[リポジトリの作成](creating-a-repository.md#リポジトリの作成)の3、4）、次のファイルを置いて、`LoJ-Change: revisionAdd`と`LoJ-Revisions`を宣言します。
+  - `README.md`と、`history.yaml`の全体
+  - 最初の版の版パッケージ（`versions/<revision_id>/`）。本文を収録する版（`text.status`が`complete`・`partial`）にだけ置きます。先行する版があることは確かめられても原典から本文を起こせない場合等に、本文のない版（`text.status: absent`）を記録したときは、その版には版パッケージを置いてはいけません（HIST-08）。
+  - 再構築報告（`rebuild.yaml`）の全体
+  - 検証のワークフローと`.gitattributes`
+- 次の見本は、旧リポジトリに`main`ブランチがない場合（旧来の規定のブランチが`master`の場合）のものです。旧来の規定のブランチが`main`であれば、その`main`も凍結の対象なので、`git switch --orphan main`は同じ名前のブランチがあるため失敗し、`origin/main`へのpushも凍結した履歴への非fast-forwardのpushになります。この場合は、見本のまま進めず、旧来のリンクを保てる正本の公開先（ブランチ名、登録台帳のRecordの`repository`に書く正本ブランチ）を、このガイドラインのリポジトリのissueで決めてから進めてください。
+
+  ```sh
+  git switch --orphan main
+  # 旧masterのファイルは作業ツリーから消えるので、README.md等を新しく作る
+  git add .
+  git commit -m "祝日法の制定時の版を再構築する" -m "LoJ-Change: revisionAdd
+  LoJ-Revisions: 7k2m9q4x"
+  # pushする前に、ローカルで検査器を実行し、すべてに合格することを確かめる
+  git push -u origin main
+  ```
+
+- 起点はPRを通らず、`main`を作るpushではCIが変更検査を行いません。`git commit`と`git push`の間に、ローカルで[loj-validator](https://github.com/law-of-japan/loj-validator#次期仕様の使い方)を実行し、L3、`--base`を省いた変更検査（最初のコミットからの検査）、再構築報告の検査（`--check rebuild`）に合格することを確かめてください。本文を収録する版がある場合は、L0・L1にも合格することを確かめます。本文のない版だけの起点では、L0・L1の対象がなく、検査器は終了コード3（合格した対象なし）を返します。CIでも同じ理由でL0・L1が失敗します（[検証のワークフローと`.gitattributes`](creating-a-repository.md#検証のワークフローとgitattributes)）。例えば、`rebuild.yaml`の`mappings`が`history.yaml`にないRevisionを指していると、公開した後に再構築報告の検査で失敗します。
+- 旧コミットの上に`main`を始めることもできますが、その場合は、変更検査に旧履歴の境界（`main`の最初のコミットの親）を毎回与える必要があります（CHG-03）。境界は、ファイルやコミットメッセージから推定されません。境界を与えずに検査すると、baseを与えなければ旧コミットが宣言のないコミットとして不合格になり（CHG-03）、旧コミットをbaseに与えても`main`の最初のコミットが範囲の外の変更として不合格になります（CHG-02）。追加の設定が要らないように、これから移すリポジトリでは親のないコミットから始めてください。
+- 既に旧コミットの上に`main`を始めて公開したリポジトリでは、`main`を作り直しません。作り直すには、mainブランチにforce pushすることになるためです（[ブランチの取り扱い](committing-and-merging.md#ブランチの取り扱い)）。
+
+旧コミットの上に`main`を始めたリポジトリでは、[検証のワークフロー](creating-a-repository.md#検証のワークフローとgitattributes)の`legacy-boundary`に旧履歴の境界の完全なSHAを書き、`change-base`にも同じSHAを書きます。PRでも`main`へのpushでも手動の実行でも、`main`の最初のコミットから検査するためです（`legacy-boundary`は、`change-base`と一緒にしか与えられません）。次は、[19500502-law-131](https://github.com/law-of-japan/19500502-law-131)の設定です。
+
+```yaml
+# .github/workflows/validate.yml
+name: Validate
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  law:
+    uses: law-of-japan/loj-validator/.github/workflows/validate-law.yml@f8a0e550cae2fa7556ee880f3b4c1eea7e130d8c
+    with:
+      validator-ref: f8a0e550cae2fa7556ee880f3b4c1eea7e130d8c
+      # Validate every canonical commit, including on manual runs and initial pushes.
+      change-base: 3fcc2b5caf59801f6e64e0355f3c038f5e3989ef
+      legacy-boundary: 3fcc2b5caf59801f6e64e0355f3c038f5e3989ef
+```
+
+境界は、`main`の正本を始めたコミットの親です。正本を始めたコミットは、移行のPRや当時の作業の記録で特定し、そのコミットを`<最初のコミット>`として、`git rev-parse <最初のコミット>^`で親の完全なSHAを確かめます。`LoJ-Change`のtrailerの有無から、正本を始めたコミットを決めてはいけません。正本を始めたコミットに宣言を書き漏らしていると、そのコミットが旧履歴に入り、宣言漏れ（CHG-03の違反）が検査されなくなるためです。境界の根拠は、仕様の[DDR-031](https://github.com/law-of-japan/loj-spec/blob/main/docs/design-decisions/031-legacy-boundary.md)を参照してください。
+
 ## 旧本文を下書きにするとき
 
 従来の形式の既存のリポジトリの本文（旧本文）も、下書きとしてだけ使えます。旧本文を版の本文の根拠にはせず、`text.sources`にも挙げません（REB-03）。旧本文を下書きにした版は、e-Govの本文を下書きにする場合と同じく、版ごとに原典資料と字ごとに照合して直し、照合したかどうかを`text.glyphCheck`に記録します。旧本文と原典の差は、再構築報告（rebuild.yaml）の`differences`に記録します（REBR-05）。改正後の版は、旧本文の改正後の全文から起こさず、基礎の版に改正の原典を当てはめて作ります（REB-03、REB-05）。
