@@ -44,7 +44,7 @@
   git push -u origin main
   ```
 
-- 起点はPRを通らず、`main`を作るpushではCIが変更検査を行いません。`git commit`と`git push`の間に、ローカルで[loj-validator](https://github.com/law-of-japan/loj-validator#次期仕様の使い方)を実行し、L0・L1・L3、`--base`を省いた変更検査（最初のコミットからの検査）、再構築報告の検査（`--check rebuild`）のすべてに合格することを確かめてください。例えば、`rebuild.yaml`の`mappings`が`history.yaml`にないRevisionを指していると、公開した後に再構築報告の検査で失敗します。
+- 起点はPRを通らず、`main`を作るpushではCIが変更検査を行いません。`git commit`と`git push`の間に、ローカルで[loj-validator](https://github.com/law-of-japan/loj-validator#次期仕様の使い方)を実行し、L3、`--base`を省いた変更検査（最初のコミットからの検査）、再構築報告の検査（`--check rebuild`）に合格することを確かめてください。本文を収録する版がある場合は、L0・L1にも合格することを確かめます。本文のない版だけの起点では、L0・L1の対象がなく、検査器は終了コード3（合格した対象なし）を返します。CIでも同じ理由でL0・L1が失敗します（[検証のワークフローと`.gitattributes`](creating-a-repository.md#検証のワークフローとgitattributes)）。例えば、`rebuild.yaml`の`mappings`が`history.yaml`にないRevisionを指していると、公開した後に再構築報告の検査で失敗します。
 - 旧コミットの上に`main`を始めることもできますが、その場合は、変更検査に旧履歴の境界（`main`の最初のコミットの親）を毎回与える必要があります（CHG-03）。境界は、ファイルやコミットメッセージから推定されません。境界を与えずに検査すると、baseを与えなければ旧コミットが宣言のないコミットとして不合格になり（CHG-03）、旧コミットをbaseに与えても`main`の最初のコミットが範囲の外の変更として不合格になります（CHG-02）。追加の設定が要らないように、これから移すリポジトリでは親のないコミットから始めてください。
 - 既に旧コミットの上に`main`を始めて公開したリポジトリでは、`main`を作り直しません。作り直すには、mainブランチにforce pushすることになるためです（[ブランチの取り扱い](committing-and-merging.md#ブランチの取り扱い)）。
 

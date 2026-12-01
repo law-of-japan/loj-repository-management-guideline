@@ -32,7 +32,7 @@
    ```
 
    `history.yaml`の最上位のフィールド（`schemaVersion`、`record`、`coverage`、`termination`等）をファイルごと作れる`revisionAdd`は、最初のコミットだけです（CHG-02）。起点をREADMEだけにすると、後の`revisionAdd`では最上位のフィールドを作れず、最上位のフィールドだけを`metadata`で先に作ると、`revisions`が空の、仕様に適合しない記録版が`main`の履歴に残ります（HIST-02）。そのため、起点のコミットに最初の版までを置き、mainブランチのどのコミットの記録版も、それだけで検査できるようにします。
-4. 起点はPRを通らず、CIも起点のコミットの変更検査を行いません（[検証のワークフローと`.gitattributes`](#検証のワークフローとgitattributes)）。pushする前に、ローカルで[loj-validator](https://github.com/law-of-japan/loj-validator#次期仕様の使い方)を実行し、L0・L1・L3と、`--base`を省いた変更検査（最初のコミットからの検査）に合格することを確かめてください。
+4. 起点はPRを通らず、CIも起点のコミットの変更検査を行いません（[検証のワークフローと`.gitattributes`](#検証のワークフローとgitattributes)）。pushする前に、ローカルで[loj-validator](https://github.com/law-of-japan/loj-validator#次期仕様の使い方)を実行し、L3と、`--base`を省いた変更検査（最初のコミットからの検査）に合格することを確かめてください。本文を収録する版がある場合は、L0・L1にも合格することを確かめます。本文のない版だけの起点では、L0・L1の対象がなく、検査器は終了コード3（合格した対象なし）を返します。
 5. 組織のルールセットがある場合は、起点のpushを行える担当者を事前に確認します。作成したGitHubリポジトリを `origin` として登録し、`git push -u origin main` で起点のコミットを公開します。GitHubの既定のブランチが `main` であることを確認します。リポジトリで直接pushを制限するブランチ保護を設定する場合は、この時点で設定します。そこから作業ブランチを切ってください。以後の変更は[PRでマージします](committing-and-merging.md)。
 
 本文を収録しない法令（改正法等）で、関係の起点になるだけのものは、登録台帳への登録だけでよく、法令リポジトリを作らなくてかまいません。
@@ -89,6 +89,11 @@
   - `uses`の`@`の後と`validator-ref`には、loj-validatorの同じコミットの完全なSHA（40桁）を書きます。ブランチ名、タグ、短いSHAは使いません。検査器が変わると結果が変わるため、どの検査器で検査したかを固定するためです。二つのSHAが食い違っても自動では検出されないので、更新するときは両方を同時に書き換えます。
   - `change-base`には、PRではbaseのコミット、`main`へのpushでは直前の`main`のコミットのSHAを渡します。これで、変更検査（CHG-01〜03）がPRとmainブランチの各コミットを検査します。Squashマージで確定したコミットメッセージは、PRの時点では検査できないため、`main`へのpushでも検査します。
   - この見本は、作業ブランチが最新の`main`から切られていることを前提にします。作業ブランチを切った後に別のPRが`main`に入ると、PRのbaseのコミットが作業ブランチの祖先でなくなり、変更検査が設定の誤りで失敗します（`change-base`は検査するコミットの祖先でなければなりません）。そのときは、作業ブランチを最新の`main`にrebaseしてpushし直し、検査をやり直してください。作業ブランチへのforce pushはかまいません（force pushを禁じているのはmainブランチです）。
+  - 見本の`f8a0e55`の共通CIは、L0・L1・L3と再構築報告の検査（`--check rebuild`）を、対象の有無によらず必ず実行し、対象のない検査の結果（`notApplicable`だけで、終了コード3）もジョブの失敗とします。そのため、次のリポジトリでは、データが正しくてもジョブが失敗します。
+    - `rebuild.yaml`を置かない新しい法令リポジトリ（再構築報告の検査の対象がない）
+    - 本文のない版（`text.status: absent`）だけの法令リポジトリ（L0・L1の対象がない）
+
+    loj-validatorが対象のない検査を扱えるようになるまで、これらのリポジトリでは、ワークフローをブランチ保護の必須のチェックにしないでください。ジョブが失敗したときは、artifactの`summary.json`と各検査のJSON（`rebuild.json`等）を開き、失敗が対象のない検査（結果が`notApplicable`だけのもの）によるものだけであることを確かめてからマージします。
   - 入力と検査の細部は、loj-validatorの[法令リポジトリの共通CI](https://github.com/law-of-japan/loj-validator/blob/main/docs/reusable-workflow.md)を参照してください。
 - `.gitattributes`は、YAMLのファイル、`versions/`の下のファイル、原典の画像等（`docs/sources/`に置く場合）を改行の変換から外し、Markdown、Python、JSONのファイルの改行をLFに揃えます（`versions/`の下のMarkdownも、後の行が優先されるためLFに揃います）。Windows等で取り出してコミットしても、記録したバイト列が変わらないようにするためです（[文字保存方針](../CONTRIBUTING.md#文字保存方針)）。
 - ワークフローと`.gitattributes`は、[起点のコミット](#リポジトリの作成)に、最初の版と一緒に置きます。ワークフローは、`history.yaml`のないリポジトリを検査できません。
