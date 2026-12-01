@@ -36,6 +36,8 @@
   git commit -m "法令の基礎情報をREADMEに記載する" -m "LoJ-Change: revisionAdd"
   ```
 
+  起点の後の最初の版は、新しい法令リポジトリと同じく、`history.yaml`と`rebuild.yaml`の最上位のフィールドを作る`metadata`のコミットと、版を加える`revisionAdd`のコミットを一つのPRに置き、Rebaseマージで統合します（[リポジトリの作成](creating-a-repository.md#リポジトリの作成)の5）。
+
 - 旧コミットの上に`main`を始めることもできますが、その場合は、変更検査に旧履歴の境界（`main`の最初のコミットの親）を毎回与える必要があります（CHG-03）。境界は、ファイルやコミットメッセージから推定されません。境界を与えずに検査すると、baseを与えなければ旧コミットが宣言のないコミットとして不合格になり（CHG-03）、旧コミットをbaseに与えても`main`の最初のコミットが範囲の外の変更として不合格になります（CHG-02）。追加の設定が要らないように、これから移すリポジトリでは親のないコミットから始めてください。
 - 既に旧コミットの上に`main`を始めて公開したリポジトリでは、`main`を作り直しません。作り直すには、mainブランチにforce pushすることになるためです（[ブランチの取り扱い](committing-and-merging.md#ブランチの取り扱い)）。
 
@@ -63,7 +65,7 @@ jobs:
       legacy-boundary: 3fcc2b5caf59801f6e64e0355f3c038f5e3989ef
 ```
 
-境界は、`main`で最初に`LoJ-Change`を宣言したコミットの親です。そのコミットを`<最初のコミット>`として、`git rev-parse <最初のコミット>^`で完全なSHAを確かめられます。境界の根拠は、仕様の[DDR-031](https://github.com/law-of-japan/loj-spec/blob/main/docs/design-decisions/031-legacy-boundary.md)を参照してください。
+境界は、`main`の正本を始めたコミットの親です。正本を始めたコミットは、移行のPRや当時の作業の記録で特定し、そのコミットを`<最初のコミット>`として、`git rev-parse <最初のコミット>^`で親の完全なSHAを確かめます。`LoJ-Change`のtrailerの有無から、正本を始めたコミットを決めてはいけません。正本を始めたコミットに宣言を書き漏らしていると、そのコミットが旧履歴に入り、宣言漏れ（CHG-03の違反）が検査されなくなるためです。境界の根拠は、仕様の[DDR-031](https://github.com/law-of-japan/loj-spec/blob/main/docs/design-decisions/031-legacy-boundary.md)を参照してください。
 
 ## 旧本文を下書きにするとき
 

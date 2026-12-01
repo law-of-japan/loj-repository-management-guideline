@@ -27,6 +27,11 @@
    ```
 
 4. 組織のルールセットがある場合は、起点のpushを行える担当者を事前に確認します。作成したGitHubリポジトリを `origin` として登録し、`git push -u origin main` で起点のコミットを公開します。GitHubの既定のブランチが `main` であることを確認します。リポジトリで直接pushを制限するブランチ保護を設定する場合は、この時点で設定します。そこから作業ブランチを切ってください。以後の変更は[PRでマージします](committing-and-merging.md)。
+5. 最初の版は、一つのPRに次の二つのコミットを順に置いて加えます。`history.yaml`の最上位のフィールド（`schemaVersion`、`record`、`coverage`等）をファイルごと作れる`revisionAdd`は、最初のコミット（ここではREADMEだけの起点のコミット）だけです。起点の後の`revisionAdd`で最上位のフィールドを作ると、範囲の外の変更として不合格になります（CHG-02）。
+   1. `LoJ-Change: metadata`のコミット。`history.yaml`を作り、最上位のフィールドを書きます。`sources`、`relations`、`revisions`は空のリストにします。再構築報告（`rebuild.yaml`）を置く場合は、`mappings`を空のリストにして、ここで作ります。[検証のワークフローと`.gitattributes`](#検証のワークフローとgitattributes)も、このコミットに含めてかまいません。
+   2. `LoJ-Change: revisionAdd`のコミット（`LoJ-Revisions`に加えた版）。`versions/<revision_id>/`の版パッケージと、`history.yaml`のその版のRevision、関係（`relations`）、Source（`sources`）、`rebuild.yaml`の`mappings`を加えます。最上位のフィールドは変えません。
+
+   このPRは、Rebaseマージで統合します（[ブランチの取り扱い](committing-and-merging.md#ブランチの取り扱い)）。Squashマージで一つのコミットにまとめると、起点の後の`revisionAdd`が最上位のフィールドを作ることになり、不合格になります。二つのPRに分けてもいけません。一つ目のコミットの`history.yaml`は`revisions`が空で、仕様のスキーマ（`revisions`は一つ以上）に適合しないので、それだけをマージすると、`main`の検査が失敗します。
 
 本文を収録しない法令（改正法等）で、関係の起点になるだけのものは、登録台帳への登録だけでよく、法令リポジトリを作らなくてかまいません。
 
@@ -81,9 +86,10 @@
 - `validate.yml`は、[loj-validator](https://github.com/law-of-japan/loj-validator)の再利用ワークフロー`validate-law.yml`を呼びます。
   - `uses`の`@`の後と`validator-ref`には、loj-validatorの同じコミットの完全なSHA（40桁）を書きます。ブランチ名、タグ、短いSHAは使いません。検査器が変わると結果が変わるため、どの検査器で検査したかを固定するためです。二つのSHAが食い違っても自動では検出されないので、更新するときは両方を同時に書き換えます。
   - `change-base`には、PRではbaseのコミット、`main`へのpushでは直前の`main`のコミットのSHAを渡します。これで、変更検査（CHG-01〜03）がPRとmainブランチの各コミットを検査します。Squashマージで確定したコミットメッセージは、PRの時点では検査できないため、`main`へのpushでも検査します。
+  - この見本は、作業ブランチが最新の`main`から切られていることを前提にします。作業ブランチを切った後に別のPRが`main`に入ると、PRのbaseのコミットが作業ブランチの祖先でなくなり、変更検査が設定の誤りで失敗します（`change-base`は検査するコミットの祖先でなければなりません）。そのときは、作業ブランチを最新の`main`にrebaseしてpushし直し、検査をやり直してください。作業ブランチへのforce pushはかまいません（force pushを禁じているのはmainブランチです）。
   - 入力と検査の細部は、loj-validatorの[法令リポジトリの共通CI](https://github.com/law-of-japan/loj-validator/blob/main/docs/reusable-workflow.md)を参照してください。
 - `.gitattributes`は、YAMLのファイル、`versions/`の下のファイル、原典の画像等（`docs/sources/`に置く場合）を改行の変換から外し、Markdown、Python、JSONのファイルの改行をLFに揃えます（`versions/`の下のMarkdownも、後の行が優先されるためLFに揃います）。Windows等で取り出してコミットしても、記録したバイト列が変わらないようにするためです（[文字保存方針](../CONTRIBUTING.md#文字保存方針)）。
-- ワークフローは、`history.yaml`のないリポジトリを検査できません。READMEだけの[起点のコミット](#リポジトリの作成)には置かず、`history.yaml`を初めて加えるPRで、`.gitattributes`と一緒に加えてください。
+- ワークフローは、`history.yaml`のないリポジトリを検査できません。READMEだけの[起点のコミット](#リポジトリの作成)には置かず、`history.yaml`を初めて加えるPR（[リポジトリの作成](#リポジトリの作成)の5）で、`.gitattributes`と一緒に加えてください。
 - 後でこの二つのファイルだけを加える、または更新するコミットは、`LoJ-Change: auxiliary`と宣言します（[変更の種類の宣言](committing-and-merging.md#変更の種類の宣言)）。
 
 見本は次のとおりです（[18960427-law-89](https://github.com/law-of-japan/18960427-law-89)の設定。検査器のSHAだけを、`legacy-boundary`の入力を持つ版に改めたもの）。新しく置くときは、SHAをその時点で使うloj-validatorのコミットに置き換えてください。
