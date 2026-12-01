@@ -27,16 +27,16 @@
 
 ### `main`の始め方
 
-- `main`は、親のないコミットから始めます。旧コミットには、残した旧`master`から到達できます（REB-08）。起点のコミットは、新しい法令リポジトリと同じく、READMEだけを置き、`LoJ-Change: revisionAdd`と宣言します（[リポジトリの作成](creating-a-repository.md#リポジトリの作成)）。
+- `main`は、親のないコミットから始めます。旧コミットには、残した旧`master`から到達できます（REB-08）。起点のコミットには、新しい法令リポジトリと同じく、`README.md`、`history.yaml`の全体、最初の版の版パッケージ、検証のワークフローと`.gitattributes`を置き、さらに再構築報告（`rebuild.yaml`）の全体を置いて、`LoJ-Change: revisionAdd`と`LoJ-Revisions`を宣言します（[リポジトリの作成](creating-a-repository.md#リポジトリの作成)の3、4）。
 
   ```sh
   git switch --orphan main
-  # 旧masterのファイルは作業ツリーから消えるので、README.mdを新しく作る
-  git add README.md
-  git commit -m "法令の基礎情報をREADMEに記載する" -m "LoJ-Change: revisionAdd"
+  # 旧masterのファイルは作業ツリーから消えるので、README.md等を新しく作る
+  git add .
+  git commit -m "祝日法の制定時の版を再構築する" -m "LoJ-Change: revisionAdd
+  LoJ-Revisions: 7k2m9q4x"
+  git push -u origin main
   ```
-
-  起点の後の最初の版は、新しい法令リポジトリと同じく、`history.yaml`と`rebuild.yaml`の最上位のフィールドを作る`metadata`のコミットと、版を加える`revisionAdd`のコミットを一つのPRに置き、Rebaseマージで統合します（[リポジトリの作成](creating-a-repository.md#リポジトリの作成)の5）。
 
 - 旧コミットの上に`main`を始めることもできますが、その場合は、変更検査に旧履歴の境界（`main`の最初のコミットの親）を毎回与える必要があります（CHG-03）。境界は、ファイルやコミットメッセージから推定されません。境界を与えずに検査すると、baseを与えなければ旧コミットが宣言のないコミットとして不合格になり（CHG-03）、旧コミットをbaseに与えても`main`の最初のコミットが範囲の外の変更として不合格になります（CHG-02）。追加の設定が要らないように、これから移すリポジトリでは親のないコミットから始めてください。
 - 既に旧コミットの上に`main`を始めて公開したリポジトリでは、`main`を作り直しません。作り直すには、mainブランチにforce pushすることになるためです（[ブランチの取り扱い](committing-and-merging.md#ブランチの取り扱い)）。

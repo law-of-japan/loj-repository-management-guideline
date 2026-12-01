@@ -19,19 +19,21 @@
 
 1. 登録台帳のリポジトリに、そのRecordのファイル`records/<Record ID>.yaml`を作り、`repository`に法令リポジトリの場所と正本ブランチ（`main`）を書きます（REG-01、REG-02）。番号主張や外部識別子は、原典で確かめた根拠と共に記録します（REG-03、REG-05）。
 2. GitHubでRecord IDと同じ名称の空のリポジトリを作ります。README、.gitignore、ライセンスの自動生成はすべてオフにします。
-3. ローカルの空のディレクトリでGit 2.28以降の `git init -b main` を実行し、法令の題名と法令番号を書いた `README.md` を作ります。法令リポジトリの起点のコミットは、READMEだけでも `revisionAdd` と宣言します（CHG-03）。この時点では版を加えないため、`LoJ-Revisions` は省きます。
+3. ローカルの空のディレクトリでGit 2.28以降の `git init -b main` を実行し、最初の版までを起点のコミットに置きます。起点のコミットは、次のファイルを持ち、`LoJ-Change: revisionAdd`と、`LoJ-Revisions`に最初の版のrevision_idを宣言します。
+   - 法令の題名と法令番号を書いた`README.md`
+   - `history.yaml`の全体（最上位のフィールドと、最初の版のRevision、関係、Source）。それだけで仕様に適合する履歴マニフェストにします（`revisions`は一つ以上）。
+   - 最初の版の版パッケージ（`versions/<revision_id>/`）。本文を収録する版（`text.status`が`complete`・`partial`）にだけ置きます。本文のない版（`origin: coverageStart`、`text.status: absent`等）には、版パッケージを置いてはいけません（HIST-08）。
+   - [検証のワークフローと`.gitattributes`](#検証のワークフローとgitattributes)
 
    ```sh
-   git add README.md
-   git commit -m "法令の基礎情報をREADMEに記載する" -m "LoJ-Change: revisionAdd"
+   git add .
+   git commit -m "祝日法の制定時の版を加える" -m "LoJ-Change: revisionAdd
+   LoJ-Revisions: 7k2m9q4x"
    ```
 
-4. 組織のルールセットがある場合は、起点のpushを行える担当者を事前に確認します。作成したGitHubリポジトリを `origin` として登録し、`git push -u origin main` で起点のコミットを公開します。GitHubの既定のブランチが `main` であることを確認します。リポジトリで直接pushを制限するブランチ保護を設定する場合は、この時点で設定します。そこから作業ブランチを切ってください。以後の変更は[PRでマージします](committing-and-merging.md)。
-5. 最初の版は、一つのPRに次の二つのコミットを順に置いて加えます。`history.yaml`の最上位のフィールド（`schemaVersion`、`record`、`coverage`等）をファイルごと作れる`revisionAdd`は、最初のコミット（ここではREADMEだけの起点のコミット）だけです。起点の後の`revisionAdd`で最上位のフィールドを作ると、範囲の外の変更として不合格になります（CHG-02）。
-   1. `LoJ-Change: metadata`のコミット。`history.yaml`を作り、最上位のフィールドを書きます。`sources`、`relations`、`revisions`は空のリストにします。再構築報告（`rebuild.yaml`）を置く場合は、`mappings`を空のリストにして、ここで作ります。[検証のワークフローと`.gitattributes`](#検証のワークフローとgitattributes)も、このコミットに含めてかまいません。
-   2. `LoJ-Change: revisionAdd`のコミット（`LoJ-Revisions`に加えた版）。`versions/<revision_id>/`の版パッケージと、`history.yaml`のその版のRevision、関係（`relations`）、Source（`sources`）、`rebuild.yaml`の`mappings`を加えます。最上位のフィールドは変えません。
-
-   このPRは、Rebaseマージで統合します（[ブランチの取り扱い](committing-and-merging.md#ブランチの取り扱い)）。Squashマージで一つのコミットにまとめると、起点の後の`revisionAdd`が最上位のフィールドを作ることになり、不合格になります。二つのPRに分けてもいけません。一つ目のコミットの`history.yaml`は`revisions`が空で、仕様のスキーマ（`revisions`は一つ以上）に適合しないので、それだけをマージすると、`main`の検査が失敗します。
+   `history.yaml`の最上位のフィールド（`schemaVersion`、`record`、`coverage`、`termination`等）をファイルごと作れる`revisionAdd`は、最初のコミットだけです（CHG-02）。起点をREADMEだけにすると、後の`revisionAdd`では最上位のフィールドを作れず、最上位のフィールドだけを`metadata`で先に作ると、`revisions`が空の、仕様に適合しない記録版が`main`の履歴に残ります（HIST-02）。そのため、起点のコミットに最初の版までを置き、mainブランチのどのコミットの記録版も、それだけで検査できるようにします。
+4. 起点はPRを通らず、CIも起点のコミットの変更検査を行いません（[検証のワークフローと`.gitattributes`](#検証のワークフローとgitattributes)）。pushする前に、ローカルで[loj-validator](https://github.com/law-of-japan/loj-validator#次期仕様の使い方)を実行し、L0・L1・L3と、`--base`を省いた変更検査（最初のコミットからの検査）に合格することを確かめてください。
+5. 組織のルールセットがある場合は、起点のpushを行える担当者を事前に確認します。作成したGitHubリポジトリを `origin` として登録し、`git push -u origin main` で起点のコミットを公開します。GitHubの既定のブランチが `main` であることを確認します。リポジトリで直接pushを制限するブランチ保護を設定する場合は、この時点で設定します。そこから作業ブランチを切ってください。以後の変更は[PRでマージします](committing-and-merging.md)。
 
 本文を収録しない法令（改正法等）で、関係の起点になるだけのものは、登録台帳への登録だけでよく、法令リポジトリを作らなくてかまいません。
 
@@ -89,7 +91,7 @@
   - この見本は、作業ブランチが最新の`main`から切られていることを前提にします。作業ブランチを切った後に別のPRが`main`に入ると、PRのbaseのコミットが作業ブランチの祖先でなくなり、変更検査が設定の誤りで失敗します（`change-base`は検査するコミットの祖先でなければなりません）。そのときは、作業ブランチを最新の`main`にrebaseしてpushし直し、検査をやり直してください。作業ブランチへのforce pushはかまいません（force pushを禁じているのはmainブランチです）。
   - 入力と検査の細部は、loj-validatorの[法令リポジトリの共通CI](https://github.com/law-of-japan/loj-validator/blob/main/docs/reusable-workflow.md)を参照してください。
 - `.gitattributes`は、YAMLのファイル、`versions/`の下のファイル、原典の画像等（`docs/sources/`に置く場合）を改行の変換から外し、Markdown、Python、JSONのファイルの改行をLFに揃えます（`versions/`の下のMarkdownも、後の行が優先されるためLFに揃います）。Windows等で取り出してコミットしても、記録したバイト列が変わらないようにするためです（[文字保存方針](../CONTRIBUTING.md#文字保存方針)）。
-- ワークフローは、`history.yaml`のないリポジトリを検査できません。READMEだけの[起点のコミット](#リポジトリの作成)には置かず、`history.yaml`を初めて加えるPR（[リポジトリの作成](#リポジトリの作成)の5）で、`.gitattributes`と一緒に加えてください。
+- ワークフローと`.gitattributes`は、[起点のコミット](#リポジトリの作成)に、最初の版と一緒に置きます。ワークフローは、`history.yaml`のないリポジトリを検査できません。
 - 後でこの二つのファイルだけを加える、または更新するコミットは、`LoJ-Change: auxiliary`と宣言します（[変更の種類の宣言](committing-and-merging.md#変更の種類の宣言)）。
 
 見本は次のとおりです（[18960427-law-89](https://github.com/law-of-japan/18960427-law-89)の設定。検査器のSHAだけを、`legacy-boundary`の入力を持つ版に改めたもの）。新しく置くときは、SHAをその時点で使うloj-validatorのコミットに置き換えてください。
@@ -123,6 +125,6 @@ versions/** -text
 docs/sources/** -text
 ```
 
-`change-base`の式は、ブランチを作ったpushと手動の実行では空になり、そのときは変更検査を行いません。
+`change-base`の式は、ブランチを作ったpush（起点のコミットを公開するpushを含みます）と手動の実行では空になり、そのときは変更検査を行いません。起点のコミットの変更検査は、pushする前にローカルで行います（[リポジトリの作成](#リポジトリの作成)の4）。
 
 従来の形式の既存のリポジトリから移し、旧コミットの上に`main`を始めたリポジトリでは、`change-base`と`legacy-boundary`に旧履歴の境界を書きます（[`main`の始め方](migrating-legacy-repositories.md#mainの始め方)）。
