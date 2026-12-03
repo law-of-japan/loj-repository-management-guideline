@@ -6,6 +6,8 @@
 
 このプロジェクトに参加するには、まず[CONTRIBUTING.md](CONTRIBUTING.md)をご一読ください。
 
+[原典画像の容量と重複率](docs/source-image-estimate.md)に、保存方式を検討するための実測値をまとめています。
+
 ## License
 
 法律の条文を扱うという性質上、ライセンスはパブリックドメインとします。
