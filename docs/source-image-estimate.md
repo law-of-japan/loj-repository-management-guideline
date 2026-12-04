@@ -59,9 +59,9 @@ while read -r repo sha; do
   while read -r blob size path; do
     case "$path" in *.jpg) ;; *) continue ;; esac
     case "${path##*/}" in goshomei-*) kind=御署名原本 ;; *) kind=官報 ;; esac
-    echo "$kind $size $blob $repo"
+    echo "$kind $size $blob $repo $path"
   done
 done < list.txt > images.txt
-awk '{n[$1]++; g[$1]+=$2; if (!seen[$3]++) {u[$1]+=$2; k[$1]++}}
+awk '{n[$1]++; g[$1]+=$2; if (!seen[$1, $3]++) {u[$1]+=$2; k[$1]++}}
   END {for (c in g) print c, n[c] "枚", "G=" g[c], "U=" u[c], "異なる" k[c] "枚"}' images.txt
 ```
