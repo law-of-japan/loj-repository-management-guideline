@@ -37,9 +37,9 @@
 
 各リポジトリにGitで置く場合の合計をG、共通1組をUとすると、重複率は(G−U)/G = 7.0%。共通アーカイブをnか所に複製した総量はn×Uで、同じ数だけGitも複製した場合との差はn×(G−U)。2組ずつなら20.82 MBを節約できる。Gitの圧縮や管理情報、過去の差し替え前の画像は含めていない。Gitでは削除後も過去のコミットが画像を保持する。
 
-更新時は台帳と各リポジトリのコミットを固定し、上の表と改正関係を数え直す。今回は各コミットの`git ls-tree -r <SHA> -- docs/sources/`に載る`.jpg`だけを集めた（`goshomei-`で始まるものが御署名原本、残りが官報）。新しい形式が加われば対象と分類を見直す。各ファイルの`git show <SHA>:<path>`が返す生のバイト列の長さを合計してGを、内容が同じファイル（Gitのblobのオブジェクト名が同じもの）は一度だけ加算してUを求める。
+更新時は台帳と各リポジトリのコミットを固定し、上の表と改正関係を数え直す。今回は各コミットの`git ls-tree -r <SHA> -- docs/sources/`に載る`.jpg`だけを集めた（`goshomei-`で始まるものが御署名原本、残りが官報）。新しい形式が加わったり、Git LFSやGitの属性で保存時に内容を変換したりするなら、対象と分類と大きさの数え方を見直す。各ファイルの`git show <SHA>:<path>`が返す生のバイト列の長さを合計してGを、内容が同じファイル（Gitのblobのオブジェクト名が同じもの。今のリポジトリではSHA-1）は一度だけ加算してUを求める。
 
-次のコマンドで、容量の表の枚数・G・Uと異なる画像の枚数を再現できる（Git 2.36以上とGit Bashなどのシェル）。版数と改正関係、どの画像をどの法令が共有するかは、各リポジトリの`history.yaml`と出力の`images.txt`を見て数える。`list.txt`は上の表のリンク先で、更新時は書き換える。
+次のコマンドで、容量の表の枚数・G・Uと異なる画像の枚数を再現できる（Git 2.36以上とGit Bashなどのシェル）。版数と改正関係、どの画像をどの法令が共有するかは、各リポジトリの`history.yaml`と出力の`images.txt`（今回は55行）を見て数える。`list.txt`は上の表のリンク先で、更新時は書き換える。
 
 ```sh
 cat > list.txt <<'LIST'
@@ -52,7 +52,9 @@ cat > list.txt <<'LIST'
 19730412-act-10 2520cd0455806fe40b3900458ccdd216077d2b2d
 LIST
 while read -r repo sha; do
-  [ -d "$repo.git" ] || git clone -q --bare "https://github.com/law-of-japan/$repo" "$repo.git"
+  [ -d "$repo.git" ] || git clone -q --bare "https://github.com/law-of-japan/$repo" "$repo.git" </dev/null
+  git -C "$repo.git" cat-file -e "$sha^{commit}" 2>/dev/null || git -C "$repo.git" fetch -q origin "$sha" </dev/null ||
+    { echo "$repo $sha を取得できない" >&2; continue; }
   git -C "$repo.git" ls-tree -r --format='%(objectname) %(objectsize) %(path)' "$sha" -- docs/sources/ |
   while read -r blob size path; do
     case "$path" in *.jpg) ;; *) continue ;; esac
