@@ -23,7 +23,7 @@
    - 法令の題名と法令番号を書いた`README.md`
    - `history.yaml`の全体（最上位のフィールドと、最初の版のRevision、関係、Source）。それだけで仕様に適合する履歴マニフェストにします（`revisions`は一つ以上）。
    - 最初の版の版パッケージ（`versions/<revision_id>/`）。本文を収録する版（`text.status`が`complete`・`partial`）にだけ置きます。本文のない版（`origin: coverageStart`、`text.status: absent`等）には、版パッケージを置いてはいけません（HIST-08）。
-   - [検証のワークフロー、`.gitattributes`、`.gitignore`](#検証のワークフローとgitattributes)
+   - [検証のワークフローと`.gitattributes`](#検証のワークフローとgitattributes)（`.gitignore`を含む）
 
    ```sh
    git add .
@@ -51,7 +51,7 @@
   history.yaml                 # 履歴マニフェスト
   rebuild.yaml                 # 再構築報告（既存のリポジトリから移したRecordだけ）
   docs/sources/
-    downloads.json             # 原典の画像等の取得元（画像等は置かない）
+    downloads.json             # 原典の画像等の取得元（画像等を取得した場合だけ）
   versions/
     <revision_id>/             # 版（Revision）ごとのディレクトリ
       law.yaml                 # 版パッケージのManifest（loj/v1alpha2）
@@ -76,7 +76,7 @@
 - README.md
   - 表示のための基礎情報です。README.mdの内容を、参照の解決や同一性の判断に使ってはいけません。
 - docs/sources/downloads.json
-  - 原典の画像等を取得したURL、取得日、SHA-256の記録です。正本のデータの外のファイルです（CHG-01）。画像等そのものは法令リポジトリにコミットせず、共通アーカイブに置きます（[原典の画像等を保存するとき](source-artifacts.md)）。
+  - 原典の画像等を取得したURL、取得日、SHA-256の記録です。画像等を取得した場合だけ置きます。正本のデータの外のファイルです（CHG-01）。新しい法令リポジトリでは、画像等そのものは`docs/sources/`にもコミットせず、共通アーカイブに置きます（[原典の画像等を保存するとき](source-artifacts.md)）。
 - .gitattributes、.gitignore、.github/workflows/validate.yml
   - 正本のデータの外のファイルです（CHG-01）。置き方は、[検証のワークフローと`.gitattributes`](#検証のワークフローとgitattributes)を参照してください。
 
