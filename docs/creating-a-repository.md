@@ -49,6 +49,8 @@
     validate.yml               # 検証のワークフロー
   history.yaml                 # 履歴マニフェスト
   rebuild.yaml                 # 再構築報告（既存のリポジトリから移したRecordだけ）
+  docs/sources/
+    downloads.json             # 原典の画像等の取得元（画像等は置かない）
   versions/
     <revision_id>/             # 版（Revision）ごとのディレクトリ
       law.yaml                 # 版パッケージのManifest（loj/v1alpha2）
@@ -72,6 +74,8 @@
   - 既存のリポジトリから原典による再構築で移したRecordにだけ置く、作業の記録です。
 - README.md
   - 表示のための基礎情報です。README.mdの内容を、参照の解決や同一性の判断に使ってはいけません。
+- docs/sources/downloads.json
+  - 原典の画像等を取得したURL、取得日、SHA-256の記録です。正本のデータの外のファイルです（CHG-01）。画像等そのものは法令リポジトリにコミットせず、共通アーカイブに置きます（[原典の画像等を保存するとき](source-artifacts.md)）。
 - .gitattributes、.github/workflows/validate.yml
   - 正本のデータの外のファイルです（CHG-01）。置き方は、[検証のワークフローと`.gitattributes`](#検証のワークフローとgitattributes)を参照してください。
 
@@ -95,7 +99,7 @@
 
     loj-validatorが対象のない検査を扱えるようになるまで（[law-of-japan/loj-validator#84](https://github.com/law-of-japan/loj-validator/issues/84)）、これらのリポジトリでは、ワークフローをブランチ保護の必須のチェックにしないでください。ジョブが失敗したときは、artifactの`summary.json`と各検査のJSON（`rebuild.json`等）を開き、失敗が対象のない検査（結果が`notApplicable`だけのもの）によるものだけであることを確かめてからマージします。
   - 入力と検査の細部は、loj-validatorの[法令リポジトリの共通CI](https://github.com/law-of-japan/loj-validator/blob/main/docs/reusable-workflow.md)を参照してください。
-- `.gitattributes`は、YAMLのファイル、`versions/`の下のファイル、原典の画像等（`docs/sources/`に置く場合）を改行の変換から外し、Markdown、Python、JSONのファイルの改行をLFに揃えます（`versions/`の下のMarkdownも、後の行が優先されるためLFに揃います）。Windows等で取り出してコミットしても、記録したバイト列が変わらないようにするためです（[文字保存方針](../CONTRIBUTING.md#文字保存方針)）。
+- `.gitattributes`は、YAMLのファイル、`versions/`の下のファイル、原典の画像等（既存のリポジトリで`docs/sources/`に置いている場合）を改行の変換から外し、Markdown、Python、JSONのファイルの改行をLFに揃えます（`versions/`の下のMarkdownも、後の行が優先されるためLFに揃います）。Windows等で取り出してコミットしても、記録したバイト列が変わらないようにするためです（[文字保存方針](../CONTRIBUTING.md#文字保存方針)）。
 - ワークフローと`.gitattributes`は、[起点のコミット](#リポジトリの作成)に、最初の版と一緒に置きます。ワークフローは、`history.yaml`のないリポジトリを検査できません。
 - 後でこの二つのファイルだけを加える、または更新するコミットは、`LoJ-Change: auxiliary`と宣言します（[変更の種類の宣言](committing-and-merging.md#変更の種類の宣言)）。
 
