@@ -23,7 +23,7 @@
    - 法令の題名と法令番号を書いた`README.md`
    - `history.yaml`の全体（最上位のフィールドと、最初の版のRevision、関係、Source）。それだけで仕様に適合する履歴マニフェストにします（`revisions`は一つ以上）。
    - 最初の版の版パッケージ（`versions/<revision_id>/`）。本文を収録する版（`text.status`が`complete`・`partial`）にだけ置きます。本文のない版（`origin: coverageStart`、`text.status: absent`等）には、版パッケージを置いてはいけません（HIST-08）。
-   - [検証のワークフローと`.gitattributes`](#検証のワークフローとgitattributes)
+   - [検証のワークフローと`.gitattributes`](#検証のワークフローとgitattributes)（`.gitignore`を含む）
 
    ```sh
    git add .
@@ -45,10 +45,13 @@
 <法令リポジトリ>/
   README.md                    # その法令の基礎情報（表示用）
   .gitattributes               # バイト列を保つための設定
+  .gitignore                   # 手元の検査に使う資料をコミットしない設定
   .github/workflows/
     validate.yml               # 検証のワークフロー
   history.yaml                 # 履歴マニフェスト
   rebuild.yaml                 # 再構築報告（既存のリポジトリから移したRecordだけ）
+  docs/sources/
+    downloads.json             # 原典の画像等の取得元（画像等を取得した場合だけ）
   versions/
     <revision_id>/             # 版（Revision）ごとのディレクトリ
       law.yaml                 # 版パッケージのManifest（loj/v1alpha2）
@@ -72,7 +75,9 @@
   - 既存のリポジトリから原典による再構築で移したRecordにだけ置く、作業の記録です。
 - README.md
   - 表示のための基礎情報です。README.mdの内容を、参照の解決や同一性の判断に使ってはいけません。
-- .gitattributes、.github/workflows/validate.yml
+- docs/sources/downloads.json
+  - 原典の画像等を取得したURL、取得日、SHA-256の記録です。画像等を取得した場合だけ置きます。正本のデータの外のファイルです（CHG-01）。新しい法令リポジトリでは、画像等そのものは`docs/sources/`にもコミットせず、共通アーカイブに置きます（[原典の画像等を保存するとき](source-artifacts.md)）。
+- .gitattributes、.gitignore、.github/workflows/validate.yml
   - 正本のデータの外のファイルです（CHG-01）。置き方は、[検証のワークフローと`.gitattributes`](#検証のワークフローとgitattributes)を参照してください。
 
 本文を収録していない法令で法令リポジトリを持つ場合は、`history.yaml`だけを置き、`versions/`を置かなくてかまいません（HIST-01）。
@@ -95,9 +100,10 @@
 
     loj-validatorが対象のない検査を扱えるようになるまで（[law-of-japan/loj-validator#84](https://github.com/law-of-japan/loj-validator/issues/84)）、これらのリポジトリでは、ワークフローをブランチ保護の必須のチェックにしないでください。ジョブが失敗したときは、artifactの`summary.json`と各検査のJSON（`rebuild.json`等）を開き、失敗が対象のない検査（結果が`notApplicable`だけのもの）によるものだけであることを確かめてからマージします。
   - 入力と検査の細部は、loj-validatorの[法令リポジトリの共通CI](https://github.com/law-of-japan/loj-validator/blob/main/docs/reusable-workflow.md)を参照してください。
-- `.gitattributes`は、YAMLのファイル、`versions/`の下のファイル、原典の画像等（`docs/sources/`に置く場合）を改行の変換から外し、Markdown、Python、JSONのファイルの改行をLFに揃えます（`versions/`の下のMarkdownも、後の行が優先されるためLFに揃います）。Windows等で取り出してコミットしても、記録したバイト列が変わらないようにするためです（[文字保存方針](../CONTRIBUTING.md#文字保存方針)）。
-- ワークフローと`.gitattributes`は、[起点のコミット](#リポジトリの作成)に、最初の版と一緒に置きます。ワークフローは、`history.yaml`のないリポジトリを検査できません。
-- 後でこの二つのファイルだけを加える、または更新するコミットは、`LoJ-Change: auxiliary`と宣言します（[変更の種類の宣言](committing-and-merging.md#変更の種類の宣言)）。
+- `.gitattributes`は、YAMLのファイル、`versions/`の下のファイル、原典の画像等（既存のリポジトリで`docs/sources/`に置いている場合）を改行の変換から外し、Markdown、Python、JSONのファイルの改行をLFに揃えます（`versions/`の下のMarkdownも、後の行が優先されるためLFに揃います）。Windows等で取り出してコミットしても、記録したバイト列が変わらないようにするためです（[文字保存方針](../CONTRIBUTING.md#文字保存方針)）。
+- `.gitignore`は、手元の検査のために原典の画像等を写す`artifacts/`を、コミットしないようにします（[ハッシュでの引き方](source-artifacts.md#ハッシュでの引き方)）。画像等は法令リポジトリに置かないためです。
+- ワークフロー、`.gitattributes`、`.gitignore`は、[起点のコミット](#リポジトリの作成)に、最初の版と一緒に置きます。ワークフローは、`history.yaml`のないリポジトリを検査できません。
+- 後でこれらのファイルだけを加える、または更新するコミットは、`LoJ-Change: auxiliary`と宣言します（[変更の種類の宣言](committing-and-merging.md#変更の種類の宣言)）。
 
 見本は次のとおりです（[18960427-law-89](https://github.com/law-of-japan/18960427-law-89)の設定。検査器のSHAだけを、`legacy-boundary`の入力を持つ版に改めたもの）。新しく置くときは、SHAをその時点で使うloj-validatorのコミットに置き換えてください。
 
@@ -128,6 +134,14 @@ versions/** -text
 *.py text eol=lf
 *.json text eol=lf
 docs/sources/** -text
+```
+
+`.gitignore`は、上の見本のリポジトリにはまだないので、新しく置くときは次のとおりとします。
+
+```text
+# .gitignore
+# Local copies of source artifacts for offline checks; they live in loj-artifacts.
+/artifacts/
 ```
 
 `change-base`の式は、ブランチを作ったpush（起点のコミットを公開するpushを含みます）と手動の実行では空になり、そのときは変更検査を行いません。起点のコミットの変更検査は、pushする前にローカルで行います（[リポジトリの作成](#リポジトリの作成)の4）。
