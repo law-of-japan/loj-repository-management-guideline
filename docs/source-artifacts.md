@@ -68,16 +68,17 @@
 
 この間は、公開の置き場所がGitHubの1か所だけで、organizationやリポジトリが失われると、同じバイト列を取り直せなくなるおそれがあります。公開元の内容は後で変わることがあるためです。そこで、次のように補います。
 
-- `loj-artifacts`のPRをマージする人のうち1人以上が、GitHubの外（別の機器や、自分が使うクラウドストレージ等）に、`loj-artifacts`のclone（**控え**）を持ちます。控えは公開の置き場所ではなく、`--artifact-base`では引けません。1次の置き場所を失ったときに、同じバイト列を別の置き場所へ置き直すためのものです。
-- [追加の手順](#追加の手順)の5では、複製の代わりに控えを`main`まで進め、控えの中でハッシュを照合します。前回照合したコミットを渡すと、既存のファイルが変わったり消えたりしていないことも確かめます。控えの照合が済むまで、その資料を引く法令リポジトリのPRはマージしません。
+- `loj-artifacts`のPRをマージする人のうち1人以上が、GitHubの外（別の機器や、自分が使うクラウドストレージ等）に、`loj-artifacts`のclone（**控え**）を持ちます。控えは公開の置き場所ではなく、`--artifact-base`では引けません。1次の置き場所を失ったときに、同じバイト列を別の置き場所へ置き直すためのものです。控えを持つ人のGitHubのアカウントは、`loj-artifacts`の`README.md`の[複製](https://github.com/law-of-japan/loj-artifacts#複製)の節に書きます。控えを持つ人が1人もいなくなる場合は、その前に引き継ぎます。
+- [追加の手順](#追加の手順)の5では、複製の代わりに控えを`main`まで進め、控えの中でハッシュを照合します。前回照合したコミットは、控えの中のブランチ`verified`で覚えておき、それを基点に渡して、既存のファイルが変わったり消えたりしていないことも確かめます。控えの照合が済むまで、その資料を引く法令リポジトリのPRはマージしません。
 
   ```sh
-  git -C <控え> pull --ff-only
-  git -C <控え> rev-parse HEAD   # 次回の照合に使うので控えておく
-  (cd <控え> && bash scripts/check-artifacts.sh <前回照合したコミット>)
+  cd <控え>
+  git pull --ff-only
+  bash scripts/check-artifacts.sh verified   # verifiedからHEADまでを照合する
+  git branch -f verified HEAD                # 照合が通ったときだけ進める
   ```
 
-  `pull --ff-only`が失敗したときや照合が失敗したときは、控えを上書きせず、`loj-artifacts`のissueで報告します。
+  控えを作ったときは、基点を渡さずに`bash scripts/check-artifacts.sh`で全件を照合し、通ったら`git branch verified HEAD`で`verified`を作ります。`pull --ff-only`が失敗したときや照合が失敗したときは、`verified`を進めず、`loj-artifacts`のissueで報告します。
 - `loj-artifacts`へのPRがマージされ、控えに揃うまでは、作業者が取得した画像を手元に保存し、取得した直後に手元とは別の場所にも控えを取ります。控えのSHA-256が取得したときのハッシュと一致することを確かめます。
 - [ハッシュでの引き方](#ハッシュでの引き方)で、1次の置き場所から取得できないときや、SHA-256がファイル名と違うときは、控えから取り直します。
 - 次のどちらかより前に、#43を終えて複製を作ります。
@@ -88,9 +89,9 @@
 
 ## 既存の画像
 
-祝日法（[19480720-law-178](https://github.com/law-of-japan/19480720-law-178)）等の`main`の`docs/sources/`に入っている画像は、共通アーカイブができるまで置いたままにします（[law-of-japan/loj-spec#130の決定](https://github.com/law-of-japan/loj-spec/issues/130#issuecomment-7379775749)）。`docs/sources/`は正本のデータの外のファイルなので（CHG-01）、置いたままでも、後で移しても、正本は変わりません。
+祝日法（[19480720-law-178](https://github.com/law-of-japan/19480720-law-178)）等の`main`の`docs/sources/`に入っていた画像は、`loj-artifacts`を作ったときに共通アーカイブに加えました（[law-of-japan/loj-artifacts#1](https://github.com/law-of-japan/loj-artifacts/pull/1)）。法令リポジトリの`docs/sources/`の画像は、下の4のとおり、`fixed`のパスを`digest`に置き換えるまで置いたままにします（[law-of-japan/loj-spec#130の決定](https://github.com/law-of-japan/loj-spec/issues/130#issuecomment-7379775749)）。`docs/sources/`は正本のデータの外のファイルなので（CHG-01）、置いたままでも、後で移しても、正本は変わりません。
 
-共通アーカイブができたら、法令リポジトリごとに次の順で移します。
+まだ加えていない画像があれば、法令リポジトリごとに次の順で移します。
 
 1. `main`の最新のコミットで、`history.yaml`の`fixed`がハッシュを挙げている画像を数えます。`docs/sources/`のIIIFマニフェスト、切り抜き、`downloads.json`等、`fixed`がハッシュを挙げていないファイルは、移す対象ではありません。
 2. 各画像のバイト列のSHA-256を求め、`fixed`と`downloads.json`のハッシュと一致することを確かめます。一致しない画像は移さず、その法令リポジトリのissueで報告します。
