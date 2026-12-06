@@ -40,7 +40,7 @@
 ### `main`の始め方
 
 - `main`は、親のないコミットから始めます。旧コミットには、残した旧`master`から到達できます（REB-08）。起点のコミットは、新しい法令リポジトリと同じく作り（[リポジトリの作成](creating-a-repository.md#リポジトリの作成)の3、4）、次のファイルを置いて、`LoJ-Change: revisionAdd`と`LoJ-Revisions`を宣言します。
-  - `README.md`と、`history.yaml`の全体
+  - `README.md`と、`history.yaml`の全体。`README.md`は[README.mdの書き方](creating-a-repository.md#readmemdの書き方)に従い、「旧履歴」の節に、凍結した旧ブランチをすべて書きます。従来の形式の`README.md`（目次や本文へのリンク）は引き継ぎません。
   - 最初の版の版パッケージ（`versions/<revision_id>/`）。本文を収録する版（`text.status`が`complete`・`partial`）にだけ置きます。先行する版があることは確かめられても原典から本文を起こせない場合等に、本文のない版（`text.status: absent`）を記録したときは、その版には版パッケージを置いてはいけません（HIST-08）。
   - 再構築報告（`rebuild.yaml`）の全体
   - 検証のワークフローと`.gitattributes`

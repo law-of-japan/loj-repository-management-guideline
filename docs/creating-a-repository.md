@@ -20,7 +20,7 @@
 1. 登録台帳のリポジトリに、そのRecordのファイル`records/<Record ID>.yaml`を作り、`repository`に法令リポジトリの場所と正本ブランチ（`main`）を書きます（REG-01、REG-02）。番号主張や外部識別子は、原典で確かめた根拠と共に記録します（REG-03、REG-05）。
 2. GitHubでRecord IDと同じ名称の空のリポジトリを作ります。README、.gitignore、ライセンスの自動生成はすべてオフにします。
 3. ローカルの空のディレクトリでGit 2.28以降の `git init -b main` を実行し、最初の版までを起点のコミットに置きます。起点のコミットは、次のファイルを持ち、`LoJ-Change: revisionAdd`と、`LoJ-Revisions`に最初の版のrevision_idを宣言します。
-   - 法令の題名と法令番号を書いた`README.md`
+   - [README.mdの書き方](#readmemdの書き方)に従った`README.md`
    - `history.yaml`の全体（最上位のフィールドと、最初の版のRevision、関係、Source）。それだけで仕様に適合する履歴マニフェストにします（`revisions`は一つ以上）。
    - 最初の版の版パッケージ（`versions/<revision_id>/`）。本文を収録する版（`text.status`が`complete`・`partial`）にだけ置きます。本文のない版（`origin: coverageStart`、`text.status: absent`等）には、版パッケージを置いてはいけません（HIST-08）。
    - [検証のワークフローと`.gitattributes`](#検証のワークフローとgitattributes)（`.gitignore`を含む）
@@ -74,7 +74,7 @@
 - rebuild.yaml
   - 既存のリポジトリから原典による再構築で移したRecordにだけ置く、作業の記録です。
 - README.md
-  - 表示のための基礎情報です。README.mdの内容を、参照の解決や同一性の判断に使ってはいけません。
+  - 表示のための基礎情報です。README.mdの内容を、参照の解決や同一性の判断に使ってはいけません。書き方は[README.mdの書き方](#readmemdの書き方)を参照してください。
 - docs/sources/downloads.json
   - 原典の画像等を取得したURL、取得日、SHA-256の記録です。画像等を取得した場合だけ置きます。正本のデータの外のファイルです（CHG-01）。新しい法令リポジトリでは、画像等そのものは`docs/sources/`にもコミットせず、共通アーカイブに置きます（[原典の画像等を保存するとき](source-artifacts.md)）。
 - .gitattributes、.gitignore、.github/workflows/validate.yml
@@ -85,6 +85,56 @@
 完全な例として、仕様の適合ケースの正例（[hist-001](https://github.com/law-of-japan/loj-spec/tree/main/conformance/loj-history/v1alpha1/valid/hist-001/repo)、国民の祝日に関する法律）を参照してください。
 
 各ファイルの書き方は、[本文・データを書くとき](writing-data.md)を参照してください。
+
+## README.mdの書き方
+
+README.mdは、法令リポジトリを開いた人に、その法令が何で、記録がどこにあるかを案内するためのものです。正本のデータの外のファイルで（CHG-01）、検査器はREADME.mdを検査しません。そのため、README.mdと`history.yaml`の内容が食い違っても、CIでは見つかりません。
+
+食い違いを防ぐため、README.mdには、版を加えても変わらないことだけを書き、`history.yaml`に記録する値は写さずに、`history.yaml`や閲覧サイトへのリンクで案内します。
+
+### 書くこと
+
+次の雛形に従って書きます。文はです・ます体で書きます。山括弧（`<…>`）の部分を置き換え、当てはまらない行と節は削ります。
+
+```markdown
+# <法令の題名>
+
+<法令番号>（Record ID: `<Record ID>`）。正本ブランチは`main`です。
+
+- [履歴](history.yaml): 収録している版、各版の施行日と原典、確認の状態、改正の関係
+- [閲覧サイト](https://law-of-japan.github.io/loj-site/laws/<Record ID>/): 条文を読むためのページ（正本ではありません）
+- [登録台帳](https://github.com/law-of-japan/loj-registry/blob/main/records/<Record ID>.yaml): この法令と、関係する法令のRecord
+
+この法令を記録版まで固定して引用するときは、mainブランチのコミットの完全なSHA（40桁）を使ってください。
+
+## 旧履歴
+
+このリポジトリは、従来の形式の記録を原典から作り直したものです。従来の形式の`<旧ブランチ>`は凍結して残しています。旧コミットとこの記録の版との対応は、[再構築報告](rebuild.yaml)の`mappings`にあります。
+
+## 作業の記録
+
+- [<記録の名前>](docs/<ファイル>.md)
+```
+
+- 見出しは、法令の題名を原典の字のまま書きます（[文字保存方針](../CONTRIBUTING.md#文字保存方針)）。題名を改める改正の版を加えるときは、見出しも直します（[README.mdの更新](committing-and-merging.md#readmemdの更新)）。
+- 法令番号は、[法令番号の漢数字での表記](committing-and-merging.md#法令番号の漢数字での表記)に従って書きます。
+- 閲覧サイトの行は、[loj-site](https://github.com/law-of-japan/loj-site)の`config.json`の`laws`に載せた法令にだけ置きます。
+- 登録台帳の行は、Record IDで登録台帳のRecordを指します。題名やリポジトリの名称で法令を指しません（RID-03）。
+- 「旧履歴」の節は、従来の形式の既存のリポジトリから移したRecordにだけ置きます。凍結した旧ブランチは、旧`master`以外のもの（例: `19500502_131`）も含めてすべて名称を書きます（[既存のリポジトリの`master`ブランチ](migrating-legacy-repositories.md#既存のリポジトリのmasterブランチ)、REB-08）。
+- 「作業の記録」の節は、`docs/`の下に移行の記録等の文書を置いた場合にだけ置きます。原典の取得元（`docs/sources/downloads.json`）もここに並べてかまいません。
+
+### 書かないこと
+
+次の値は`history.yaml`に記録するもので、版を加えるたびや確認を進めるたびに変わります。README.mdには写さず、`history.yaml`や閲覧サイトで見てもらいます。
+
+- 収録している版の一覧、各版のrevision_id・施行日・原典・改正の内容
+- 「最新の版」「現行の版」の表示、「制定時の版を収録する」「〇年の改正までを収録する」等の収録の範囲
+- 確認の状態（`glyphCheck`、`coverage`、`correctionsSurveyed`、`applicability`等）と、未確認・未調査であることの説明
+- 字体注記の数や`basis`の内訳
+
+収録の範囲や確認の状態について補足が要る場合（例: 本法の改正ではない特例を収録しない理由）は、`docs/`の下の文書に書き、「作業の記録」の節からリンクします。その文書には、書いた日付と、その時点の記録版（コミット）を書いてください。後で記録が変わっても、どの時点の説明かが分かるようにするためです。
+
+検証のワークフローの説明や更新の手順は、README.mdに書きません。[検証のワークフローと`.gitattributes`](#検証のワークフローとgitattributes)にあります。
 
 ## 検証のワークフローと`.gitattributes`
 
