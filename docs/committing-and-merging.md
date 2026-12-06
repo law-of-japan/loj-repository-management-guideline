@@ -88,7 +88,7 @@ LoJ-Revisions: 98mj5vgx
 
 README.mdは検査器が検査しないので、記録を変えても古いまま残ることがあります。次のPRでは、作業者がREADME.mdを読み直し、マージする人が確かめます。
 
-- 版を加える（`revisionAdd`）、版の取り違えを直す・版を撤回・統合・分割する（`revisionFix`）PR
+- 版を加える（`revisionAdd`）、版の取り違えを直す・版を撤回・統合・分割する（`revisionFix`）PR。題名を改める改正の版を加えるときは、README.mdの見出しの題名も直します
 - `history.yaml`の最上位のフィールド（`coverage`、`termination`等）や、Recordを登録台帳で統合・分割・撤回する`metadata`のPR
 - 凍結した旧ブランチや、`docs/`の下の作業の記録を加える・消すPR
 
