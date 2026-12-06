@@ -105,7 +105,7 @@ README.mdは、法令リポジトリを開いた人に、その法令が何で�
 - [閲覧サイト](https://law-of-japan.github.io/loj-site/laws/<Record ID>/): 条文を読むためのページ（正本ではありません）
 - [登録台帳](https://github.com/law-of-japan/loj-registry/blob/main/records/<Record ID>.yaml): この法令と、関係する法令のRecord
 
-この法令を記録版まで固定して引用するときは、mainブランチのコミットの完全なSHA（40桁）を使ってください。
+この法令の版を記録版まで固定して引用するときは、固定参照`loj:law-of-japan/<Record ID>/<revision_id>@<commit>`を使ってください。`<commit>`は、mainブランチから到達できるコミットの完全なハッシュです。
 
 ## 旧履歴
 
@@ -119,6 +119,7 @@ README.mdは、法令リポジトリを開いた人に、その法令が何で�
 - 見出しは、法令の題名を原典の字のまま書きます（[文字保存方針](../CONTRIBUTING.md#文字保存方針)）。題名を改める改正の版を加えるときは、見出しも直します（[README.mdの更新](committing-and-merging.md#readmemdの更新)）。
 - 法令番号は、[法令番号の漢数字での表記](committing-and-merging.md#法令番号の漢数字での表記)に従って書きます。
 - 閲覧サイトの行は、[loj-site](https://github.com/law-of-japan/loj-site)の`config.json`の`laws`に載せた法令にだけ置きます。
+- 固定参照の文は、版（revision_id）とコミットの両方で指す形にします。コミットだけでは対象の版が定まらず（FIXREF-03）、GitHub等のURLは参照そのものではないためです（FIXREF-02）。書き方は[参照の書き方](writing-data.md#参照の書き方)にあります。`law-of-japan`は、登録台帳の`space.yaml`の`id`（登録空間）です。
 - 登録台帳の行は、Record IDで登録台帳のRecordを指します。題名やリポジトリの名称で法令を指しません（RID-03）。
 - 「旧履歴」の節は、従来の形式の既存のリポジトリから移したRecordにだけ置きます。凍結した旧ブランチは、旧`master`以外のもの（例: `19500502_131`）も含めてすべて名称を書きます（[既存のリポジトリの`master`ブランチ](migrating-legacy-repositories.md#既存のリポジトリのmasterブランチ)、REB-08）。
 - 「作業の記録」の節は、`docs/`の下に移行の記録等の文書を置いた場合にだけ置きます。原典の取得元（`docs/sources/downloads.json`）もここに並べてかまいません。
