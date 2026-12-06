@@ -102,6 +102,7 @@ README.mdは、法令リポジトリを開いた人に、その法令が何で�
 <法令番号>（Record ID: `<Record ID>`）。正本ブランチは`main`です。
 
 - [履歴](history.yaml): この法令の記録の本体
+<!-- 次の行は、loj-siteのconfig.jsonのlawsに載せた法令にだけ置く -->
 - [閲覧サイト](https://law-of-japan.github.io/loj-site/laws/<Record ID>/): 条文を読むためのページ（正本ではありません）
 - [登録台帳](https://github.com/law-of-japan/loj-registry/blob/main/records/<Record ID>.yaml): この法令と、関係する法令のRecord
 
@@ -121,7 +122,7 @@ README.mdは、法令リポジトリを開いた人に、その法令が何で�
 - [<記録の名前>](docs/<ファイル>.md)
 ```
 
-- 見出しは、法令の題名を原典の字のまま書きます（[文字保存方針](../CONTRIBUTING.md#文字保存方針)）。題名を改める改正の版を加えるときは、見出しも直します（[README.mdの更新](committing-and-merging.md#readmemdの更新)）。
+- 見出しは、法令の題名を原典の字のまま書きます（[文字保存方針](../CONTRIBUTING.md#文字保存方針)）。題名は`history.yaml`等の値の写しですが、リポジトリを開いた人がどの法令かを知るのに欠かせず、変わるのは題名を改める改正の版を加えるときに限られるので、例外として書きます。題名を改める改正の版を加えるときは、見出しも直します（[README.mdの更新](committing-and-merging.md#readmemdの更新)）。
 - 法令番号は、[法令番号の漢数字での表記](committing-and-merging.md#法令番号の漢数字での表記)に従って書きます。
 - 閲覧サイトの行は、[loj-site](https://github.com/law-of-japan/loj-site)の`config.json`の`laws`に載せた法令にだけ置きます。loj-siteに法令を載せたときは、そのPRと合わせて、法令リポジトリのREADME.mdに行を加えるPRを出します。
 - 固定参照の文は、版（revision_id）とコミットの両方で指す形にします。コミットだけでは対象の版が定まらず（FIXREF-03）、GitHub等のURLは参照そのものではないためです（FIXREF-02）。書き方は[参照の書き方](writing-data.md#参照の書き方)にあります。`law-of-japan`は、登録台帳の`space.yaml`の`id`（登録空間）です。
