@@ -1,0 +1,21 @@
+# .github/workflows/actions.lock が各ワークフローの uses: と食い違っていないか、
+# 固定したコミットが上流で確かめられるかを検査する（loj-spec#249）。
+# 更新の手順は README.md の「GitHub Actions の依存の固定」を参照。
+name: verify-lockfile
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: github/gh-actions-lock@verify/v0.5.1
