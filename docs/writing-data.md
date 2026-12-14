@@ -13,7 +13,7 @@
 | `glyphs.yaml` | `loj-glyphs/v1alpha1` | [loj-glyphs/v1alpha1](https://github.com/law-of-japan/loj-spec/blob/main/spec/loj-glyphs/v1alpha1/01-glyphs.md) |
 | `rebuild.yaml` | `loj-rebuild/v1alpha1` | [loj-rebuild/v1alpha1](https://github.com/law-of-japan/loj-spec/blob/main/spec/loj-rebuild/v1alpha1/01-rebuild.md) |
 
-布告等の頒布で公布された法令（[布告等の頒布で公布された法令](#布告等の頒布で公布された法令)）は、`glyphs.yaml`を置かない場合も、`loj-glyphs/v1alpha2`を含む組（[組み合わせて使える版](https://github.com/law-of-japan/loj-spec/blob/main/spec/README.md#組み合わせて使える版)。上の表の`loj/v1alpha2`では組4・7）で書きます。`loj-glyphs/v1alpha1`のGLYPH-07は字体の根拠を官報に限り、配布本と『法令全書』等の底本を記録する方法を持たないためです。字体注記の要件の番号は、v1alpha2でも同じです。
+官報ではなく布告等の頒布で公布された法令（[下の節](#布告等の頒布で公布された法令)）は、`glyphs.yaml`を置かない場合も、`loj-glyphs/v1alpha2`を含む組（[組み合わせて使える版](https://github.com/law-of-japan/loj-spec/blob/main/spec/README.md#組み合わせて使える版)。上の表の`loj/v1alpha2`では組4・7）で書きます。`loj-glyphs/v1alpha1`のGLYPH-07は字体の根拠を官報に限り、配布本と『法令全書』等の底本を記録する方法を持たないためです。字体注記の要件の番号は、v1alpha2でも同じです。
 
 `law.yaml`と本文のMarkdownの例は、`loj/v1alpha2`の[祝日法の制定時の版](https://github.com/law-of-japan/loj-spec/tree/main/conformance/loj-history/v1alpha1/valid/hist-001/repo/versions/98mj5vgx)を参照してください。履歴マニフェスト・字体注記・再構築報告を含む構成は、[法令リポジトリ全体の例](https://github.com/law-of-japan/loj-spec/tree/main/conformance/loj-history/v1alpha1/valid/hist-001/repo)で確認できます。
 
@@ -61,9 +61,9 @@
 『法令全書』を底本にした版は、次のように記録します。
 
 - 底本を`history.yaml`のSource（`kind: other`）として登録します。`title`に書名・巻と、所蔵・資料IDを書きます（例: `法令全書 明治十三年（国立国会図書館デジタルコレクション 資料ID 787960）`）。`uri`には資料の閲覧ページ（`https://dl.ndl.go.jp/pid/<資料ID>`、最初のコマを指す`https://dl.ndl.go.jp/pid/<資料ID>/1/<コマ>`等）を書きます（GLYPH-07）。
-- その版の`text.sources`のEvidenceでこのSourceを指し、各`locator`に、布告文・条文と、頁または画像のコマを書きます（GLYPH-07）。見開きの1コマに右頁と左頁がある場合は、どちらの頁かも書きます（例: `第三十六號 布告文（80コマ）`、`第四百三十條（111コマ左頁）`）。紙面に頁番号が印刷されていれば、`（80コマ左頁、一〇一頁）`のように併記してかまいません。
+- その版の`text.sources`のEvidenceでこのSourceを指し、各`locator`に、布告文・条文と、頁または画像のコマを書きます（GLYPH-07）。見開きの1コマに右頁と左頁がある場合は、どちらの頁かも書きます（例: `第三十六號 布告文（80コマ左頁）`、`第一條〜第四百三十條（83コマ右頁〜111コマ左頁）`）。紙面に頁番号が印刷されていれば、`（80コマ左頁、一〇一頁）`のように併記してかまいません。
 - 配布本と照合していない範囲が残るので、`text.glyphCheck`は`unverified`とします（GLYPH-07、GLYPH-10）。読めない字・決められない字の注記（GLYPH-02、GLYPH-06の3a・6）は、『法令全書』の字を読めるか・決められるかで判断します。後で配布本を確認できたら、配布本を別のSource（`kind: promulgation`）として登録し、収録した本文の全範囲を照合したうえで`verified`に改めます。
-- 国立国会図書館デジタルコレクションの画像は、IIIFの画像APIで原寸のまま取得できます（`https://dl.ndl.go.jp/api/iiif/<資料ID>/R<7桁のコマ番号>/full/full/0/default.jpg`。80コマなら`R0000080`）。このURLを取得元として記録し（[取得元の記録](source-artifacts.md#取得元の記録)）、画像は[原典の画像等を保存するとき](source-artifacts.md)に従って保存します。『法令全書』は1巻の数十コマを使うことがあるので、[容量](source-artifacts.md#置き場所と複製)に気を付けてください。
+- 国立国会図書館デジタルコレクションの画像は、IIIFの画像APIで原寸のまま取得できます（`https://dl.ndl.go.jp/api/iiif/<資料ID>/R<7桁のコマ番号>/full/full/0/default.jpg`。80コマなら`R0000080`。2026年12月に確かめた形です）。このURLを取得元として記録し（[取得元の記録](source-artifacts.md#取得元の記録)）、画像は[原典の画像等を保存するとき](source-artifacts.md)に従って保存します。『法令全書』は1巻の数十コマを使うことがあるので、[容量](source-artifacts.md#置き場所と複製)に気を付けてください。
 
 『法令全書』は編纂物なので、紙面には布告等の本文でないものも印刷されています。次のものは版の本文に含めません。
 
@@ -83,9 +83,10 @@
 『法令全書』の誤植と見られる箇所は、次のように扱います。
 
 - 字句は、紙面のまま写し、直しません。誤植と判断した根拠（目録、前後の番号、正誤等）は、その本文を加えたコミットの本文に書きます。
-- 構造の見出しの誤植（第三節と第五節の間の「節四節」、二つ目の「第百二十條」等）は、見出しのラベルを紙面のまま書き、種類と番号を`heading`のマーカーで与えます（[loj/v1alpha4のHEAD-05](https://github.com/law-of-japan/loj-spec/blob/main/spec/v1alpha4/04-headings.md#head-05-底本の誤りのある見出し)）。号の表示番号と本文の間に区切りがない場合（「一重罪」等）も、空白を加えずに書き、表示番号の字数をマーカーの`display-length`に書きます（[loj/v1alpha4のDISP-01](https://github.com/law-of-japan/loj-spec/blob/main/spec/v1alpha4/05-directives.md#disp-01-表示番号)）。
-- `loj/v1alpha4`は草案です。公開されるまでは、公開した版（`loj/v1alpha2`・`loj/v1alpha3`）で書いて`main`にマージしてかまいません。その場合に限り、構造の見出しのラベルを底本の誤りのない記載（目録、前後の番号等）に合わせて直し（「節四節」→「第四節」）、区切りのない号には表示番号の後に全角空白（U+3000）を入れます（「一　重罪」）。紙面にない字を置くことになるので、直した箇所ごとに、紙面の字句と、直した根拠を、そのコミットの本文と[起こし方の記録](#起こし方の記録)に書きます。
-- `loj/v1alpha4`が公開されたら、そのように書いた版を`loj/v1alpha4`に上げ、見出しのラベルと号を紙面のままに戻して、`heading`のマーカーと`display-length`で書き直します。本文の字句が変わるので、`format`ではなく`correction`の変更として行います（CHG-01）。
+- 構造の見出しの誤植（第三節と第五節の間の「節四節」、二つ目の「第百二十條」等）は、見出しのラベルを紙面のまま書き、種類と番号を`heading`のマーカーで与えます（[loj/v1alpha4のHEAD-05](https://github.com/law-of-japan/loj-spec/blob/main/spec/v1alpha4/04-headings.md#head-05-底本の誤りのある見出し)）。
+- 号の表示番号と本文の間に区切りがない場合（「一重罪」等）は、空白を加えずに書き、表示番号の字数をマーカーの`display-length`に書きます（[loj/v1alpha4のDISP-01](https://github.com/law-of-japan/loj-spec/blob/main/spec/v1alpha4/05-directives.md#disp-01-表示番号)）。
+- `loj/v1alpha4`は草案です。公開は、loj-specの[規範とするもの](https://github.com/law-of-japan/loj-spec/blob/main/spec/README.md#規範とするもの)の表の状態が「公開」になったことで判断します。公開されるまでは、公開した版（`loj/v1alpha2`・`loj/v1alpha3`）で書いて`main`にマージしてかまいません。その場合に限り、構造の見出しのラベルを底本の誤りのない記載（目録、前後の番号等）に合わせて直し（「節四節」→「第四節」）、区切りのない号には表示番号の後に全角空白（U+3000）を入れます（「一　重罪」）。紙面にない字を置くことになるので、直した箇所ごとに、紙面の字句と、直した根拠を、そのコミットの本文と[起こし方の記録](#起こし方の記録)に書きます。
+- `loj/v1alpha4`が公開されたら、そのように書いた版を`loj/v1alpha4`に上げ、見出しのラベルと号を紙面のままに戻して、`heading`のマーカーと`display-length`で書き直します。本文の字句が変わるので、`format`ではなく`correction`の変更として行います（CHG-01）。この書き直しと、この経過措置を外すことは、[#49](https://github.com/law-of-japan/loj-repository-management-guideline/issues/49)で追います。
 
 #### 起こし方の記録
 
