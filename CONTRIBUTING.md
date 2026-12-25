@@ -8,16 +8,18 @@
 法令リポジトリのデータの形式は、[LoJ規範仕様](https://github.com/law-of-japan/loj-spec/blob/main/spec/README.md)（以下「仕様」）で定めます。このガイドラインは、仕様に従って法令リポジトリを運用するための手順と約束を定めるものです。本文中の`RID-03`等は、仕様の要件IDです。
 
 - このガイドラインと仕様が食い違う場合は、仕様に従ってください。食い違いを見つけた場合は、このガイドラインの誤りとして報告してください。
-- 対象とする仕様の版は、次の組です（仕様の「組み合わせて使える版」の組1）。
+- 新しく書くデータの版は、次の組です（仕様の[組み合わせて使える版](https://github.com/law-of-japan/loj-spec/blob/main/spec/README.md#組み合わせて使える版)の組5）。
 
   | ファイル | schemaVersion |
   |---|---|
-  | 版パッケージ（`law.yaml`と本文のMarkdown） | `loj/v1alpha2` |
+  | 版パッケージ（`law.yaml`と本文のMarkdown） | `loj/v1alpha3` |
   | 履歴マニフェスト（`history.yaml`） | `loj-history/v1alpha1` |
-  | 字体注記（`glyphs.yaml`） | `loj-glyphs/v1alpha1` |
-  | 再構築報告（`rebuild.yaml`） | `loj-rebuild/v1alpha1` |
+  | 字体注記（`glyphs.yaml`） | `loj-glyphs/v1alpha2` |
+  | 再構築報告（`rebuild.yaml`） | `loj-rebuild/v1alpha2`（草案） |
   | 登録台帳のRecord（`records/<Record ID>.yaml`） | `loj-registry/v1alpha1` |
 
+- 再構築報告は、従来の形式の既存のリポジトリから移したRecordにだけ置きます。組5に付けられる再構築報告の版は`loj-rebuild/v1alpha2`で、2026年12月時点では草案です。公開の前に内容が変わったときは、書いた報告を合わせて直します。
+- 既に別の組（`loj/v1alpha2`の組1等）で書いた法令リポジトリは、そのままでかまいません。一つの法令リポジトリの中では、版を加えるときも、同じ組の版で書きます。
 - `loj/v1alpha1`は凍結した版です。新しいデータを`loj/v1alpha1`で書かないでください。
 - 従来の形式（このガイドラインの以前の版に従ったもの）の既存の法令リポジトリは、原典から作り直して新しい形式へ移します。手順は[従来の形式の既存のリポジトリを移すとき](docs/migrating-legacy-repositories.md)を参照してください。ただし、既存の法令リポジトリの移行は、仕様の検査器ができてから始めます。検査器がないと、移したデータが仕様に適合することを確かめられないためです。
 
@@ -76,7 +78,7 @@ flowchart LR
 
 - **版**（Revision）は、法令の一つの状態です。改正があると、新しいRevisionを`revisionAdd`で加えます。Revisionの順は、施行日ではなく`basedOn`（直前の状態）で表します。どの改正で成立したかは、`history.yaml`の関係（`relations`）を`basis`で指して記録します。
 - **記録版**は、mainブランチのあるコミットの時点での記録の内容です。転記の誤りの訂正（`correction`）や官報正誤（`officialCorrection`）は、Revisionを増やさずに記録版を更新します。mainブランチのGitの履歴は記録の変更の履歴であり、法令の改正の履歴ではありません（[コミットポリシー](docs/committing-and-merging.md#コミットポリシー)）。
-- **仕様の版**は、ファイルの形式の版（`schemaVersion`。`loj/v1alpha2`等）です。法令の状態とは関係がありません。
+- **仕様の版**は、ファイルの形式の版（`schemaVersion`。`loj/v1alpha3`等）です。法令の状態とは関係がありません。
 
 ## 文字保存方針
 
