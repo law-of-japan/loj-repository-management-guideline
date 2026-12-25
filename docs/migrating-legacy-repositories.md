@@ -56,11 +56,11 @@
   git push -u origin main
   ```
 
-- 起点はPRを通らず、`main`を作るpushではCIが変更検査を行いません。`git commit`と`git push`の間に、ローカルで[loj-validator](https://github.com/law-of-japan/loj-validator#次期仕様の使い方)を実行し、L3、`--base`を省いた変更検査（最初のコミットからの検査）、再構築報告の検査（`--check rebuild`）に合格することを確かめてください。本文を収録する版がある場合は、L0・L1にも合格することを確かめます。本文のない版だけの起点では、L0・L1の対象がなく、検査器は終了コード3（合格した対象なし）を返します。CIでも同じ理由でL0・L1が失敗します（[検証のワークフローと`.gitattributes`](creating-a-repository.md#検証のワークフローとgitattributes)）。例えば、`rebuild.yaml`の`mappings`が`history.yaml`にないRevisionを指していると、公開した後に再構築報告の検査で失敗します。
+- 起点はPRを通らず、`main`を作るpushではCIが変更検査を行いません。`git commit`と`git push`の間に、ローカルで[loj-validator](https://github.com/law-of-japan/loj-validator/blob/main/docs/next-spec-usage.md)を実行し、L3、`--base`を省いた変更検査（最初のコミットからの検査）、再構築報告の検査（`--check rebuild`）に合格することを確かめてください。本文を収録する版がある場合は、L0・L1にも合格することを確かめます。本文のない版だけの起点では、L0・L1の対象がなく、検査器は終了コード3（合格した対象なし）を返します。CIでは、対象がないことはジョブの失敗になりません（[検証のワークフローと`.gitattributes`](creating-a-repository.md#検証のワークフローとgitattributes)）。例えば、`rebuild.yaml`の`mappings`が`history.yaml`にないRevisionを指していると、公開した後に再構築報告の検査で失敗します。
 - 旧コミットの上に`main`を始めることもできますが、その場合は、変更検査に旧履歴の境界（`main`の最初のコミットの親）を毎回与える必要があります（CHG-03）。境界は、ファイルやコミットメッセージから推定されません。境界を与えずに検査すると、baseを与えなければ旧コミットが宣言のないコミットとして不合格になり（CHG-03）、旧コミットをbaseに与えても`main`の最初のコミットが範囲の外の変更として不合格になります（CHG-02）。追加の設定が要らないように、これから移すリポジトリでは親のないコミットから始めてください。
 - 既に旧コミットの上に`main`を始めて公開したリポジトリでは、`main`を作り直しません。作り直すには、mainブランチにforce pushすることになるためです（[ブランチの取り扱い](committing-and-merging.md#ブランチの取り扱い)）。
 
-旧コミットの上に`main`を始めたリポジトリでは、[検証のワークフロー](creating-a-repository.md#検証のワークフローとgitattributes)の`legacy-boundary`に旧履歴の境界の完全なSHAを書き、`change-base`にも同じSHAを書きます。PRでも`main`へのpushでも手動の実行でも、`main`の最初のコミットから検査するためです（`legacy-boundary`は、`change-base`と一緒にしか与えられません）。次は、[19500502-law-131](https://github.com/law-of-japan/19500502-law-131)の設定です。
+旧コミットの上に`main`を始めたリポジトリでは、[検証のワークフロー](creating-a-repository.md#検証のワークフローとgitattributes)の`legacy-boundary`に旧履歴の境界の完全なSHAを書き、`change-base`にも同じSHAを書きます。PRでも`main`へのpushでも手動の実行でも、`main`の最初のコミットから検査するためです（`legacy-boundary`は、`change-base`と一緒にしか与えられません）。次は、[19500502-law-131](https://github.com/law-of-japan/19500502-law-131)の設定を、loj-validator 0.2.0のリリースのバイナリを使う形に改めたものです。
 
 ```yaml
 # .github/workflows/validate.yml
@@ -76,9 +76,11 @@ permissions:
 
 jobs:
   law:
-    uses: law-of-japan/loj-validator/.github/workflows/validate-law.yml@f8a0e550cae2fa7556ee880f3b4c1eea7e130d8c
+    uses: law-of-japan/loj-validator/.github/workflows/validate-law.yml@9a2a1e5a7b8e507173bb2e42c0540b097d223e38
     with:
-      validator-ref: f8a0e550cae2fa7556ee880f3b4c1eea7e130d8c
+      validator-ref: 9a2a1e5a7b8e507173bb2e42c0540b097d223e38
+      validator-version: 0.2.0
+      validator-sha256: c85491a00de1fff694f30b8fdbc396aa12f48d7e0ccc8cc2d853c9acd5299754
       # Validate every canonical commit, including on manual runs and initial pushes.
       change-base: 3fcc2b5caf59801f6e64e0355f3c038f5e3989ef
       legacy-boundary: 3fcc2b5caf59801f6e64e0355f3c038f5e3989ef
