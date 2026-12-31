@@ -13,6 +13,8 @@ LoJ（Law of Japan）のウェブサイト・GitHub組織・公式SNSアカウ�
 | 補助色（過去の版・版の鎖） | `#97d3ff` | `--color-primitive-light-blue-300` |
 | 前景（今の版・現在ノード） | `#ffffff` | `--color-neutral-white` |
 
+ヘッダー画像の背景グリッド線・背面頁・タイムラインの階調には、上の主色と補助色をもとにした中間色（`generate.py` 内で混色して算出）を使っています。
+
 ## ファイル一覧
 
 | ファイル | 仕様 | 主な用途 |
@@ -28,11 +30,11 @@ LoJ（Law of Japan）のウェブサイト・GitHub組織・公式SNSアカウ�
 | `github-org-icon-1024.png` | 1024×1024 PNG（正方形・透過なし） | GitHub 組織アイコン・X（Twitter）プロフィール画像 |
 | `twitter-header.svg` | 1500×500 SVG | X（Twitter）ヘッダーのベクターマスター |
 | `twitter-header-1500x500.png` | 1500×500 PNG | X（Twitter）ヘッダー画像（左下の丸アイコン重複を避けた構図） |
-| `generate.py` | Python スクリプト（要 Pillow） | 上記の SVG・PNG・ICO をすべて生成する |
+| `generate.py` | Python スクリプト（要 Pillow 9.1 以降） | 上記の SVG・PNG・ICO をすべて生成する |
 
 ## 作り直し方
 
-色や形を改めるときは、`generate.py` を直して実行し、生成されたファイルをこのディレクトリへコミットします。あわせて、各サイト（`loj-site/loj_site/assets/`・`loj-spec-site/loj_spec_site/assets/`）の該当ファイルも更新します。
+色や形を改めるときは、Pillow 9.1 以降を入れた環境で `generate.py` を直して実行し、生成されたファイルをこのディレクトリへコミットします。あわせて、各サイト（`loj-site/loj_site/assets/`・`loj-spec-site/loj_spec_site/assets/`）の該当ファイルも更新します。
 
 ```sh
 python brand/generate.py

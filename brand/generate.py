@@ -2,7 +2,7 @@
 
     python brand/generate.py
 
-Pillow が要る。出力先は、このスクリプトと同じディレクトリ（brand/）。
+Pillow 9.1 以降が要る。出力先は、このスクリプトと同じディレクトリ（brand/）。
 """
 
 from __future__ import annotations
@@ -25,124 +25,163 @@ def blend(hex1: str, hex2: str, t: float) -> str:
     return f"#{c[0]:02x}{c[1]:02x}{c[2]:02x}"
 
 
+# アイコンの共通ジオメトリ（512×512 基準座標）
+ICON_SIZE = 512
+ICON_SCALE = 4      # 2048×2048 で描画して縮小する
+ICON_RADIUS = 64    # favicon 用の角丸半径
+ICON_RECTS = (
+    # (x, y, w, h, rx, fill)
+    (98, 84, 14, 344, 7, SKY),          # 版の鎖の縦線
+    (192, 84, 224, 302, 19, SKY),       # 過去の版（背面の頁）
+    (148, 126, 225, 302, 19, WHITE),    # 今の版（前面の頁）
+)
+ICON_CIRCLES = (
+    # (cx, cy, r, fill)
+    (105, 171, 18, SKY),                # 過去の版のノード
+    (105, 341, 18, WHITE),              # 今の版のノード
+)
+ICON_BARS = (
+    # 縦書きの縦線3本（上揃え・左端のみ短め）
+    (201.25, 177, 13.5, 153, 6.75, NAVY),
+    (253.75, 177, 13.5, 200, 6.75, NAVY),
+    (306.25, 177, 13.5, 200, 6.75, NAVY),
+)
+ICO_SIZES = [(16, 16), (24, 24), (32, 32), (48, 48)]
+
+# ヘッダーの共通色・ジオメトリ（1500×500 基準座標）
+# 装飾線・背面頁の中間色は、主色（NAVY）と補助色（SKY）等を混色して作る
+HEADER_W, HEADER_H = 1500, 500
+HEADER_SCALE = 2    # 3000×1000 で描画して縮小する
+HEADER_GRID_STEP = 150
+HEADER_GRID_COLOR = blend(NAVY, "#0a57ad", 0.32)
+HEADER_RAIL = (130, 245.5, 1240, 9, 4.5, blend(NAVY, SKY, 0.58))
+HEADER_PAST_NODES = (
+    (210, 250, 11, blend(NAVY, SKY, 0.50)),
+    (370, 250, 11, blend(NAVY, SKY, 0.75)),
+    (480, 250, 11, SKY),
+)
+HEADER_PAGE_W, HEADER_PAGE_H, HEADER_PAGE_R = 185, 252, 17
+HEADER_PAGES = (
+    (540, 87, blend(NAVY, "#1d6bc2", 0.55)),
+    (710, 103, blend(NAVY, SKY, 0.48)),
+    (880, 119, SKY),
+    (1050, 135, WHITE),
+)
+HEADER_BARS = (
+    (1094, 177.5, 11, 126, 5.5, NAVY),
+    (1137, 177.5, 11, 166.5, 5.5, NAVY),
+    (1179.5, 177.5, 11, 166.5, 5.5, NAVY),
+)
+HEADER_END_NODES = (
+    (1320, 250, 23, blend(NAVY, SKY, 0.42)),
+    (1320, 250, 14, WHITE),
+)
+
+
+def _fmt(n: int | float) -> str:
+    return str(int(n)) if float(n).is_integer() else f"{n:g}"
+
+
+def _draw_rect(d: ImageDraw.ImageDraw, rect: tuple[float, float, float, float, float, str], scale: int) -> None:
+    x, y, w, h, r, fill = rect
+    x0, y0 = round(x * scale), round(y * scale)
+    x1, y1 = round((x + w) * scale), round((y + h) * scale)
+    d.rounded_rectangle([x0, y0, x1, y1], radius=round(r * scale), fill=fill)
+
+
+def _draw_circle(d: ImageDraw.ImageDraw, circle: tuple[float, float, float, str], scale: int) -> None:
+    cx, cy, r, fill = circle
+    cx_s, cy_s, r_s = round(cx * scale), round(cy * scale), round(r * scale)
+    d.ellipse([cx_s - r_s, cy_s - r_s, cx_s + r_s, cy_s + r_s], fill=fill)
+
+
+def _svg_rect(rect: tuple[float, float, float, float, float, str]) -> str:
+    x, y, w, h, r, fill = rect
+    return (f'  <rect x="{_fmt(x)}" y="{_fmt(y)}" width="{_fmt(w)}" '
+            f'height="{_fmt(h)}" rx="{_fmt(r)}" fill="{fill}"/>')
+
+
+def _svg_circle(circle: tuple[float, float, float, str]) -> str:
+    cx, cy, r, fill = circle
+    return f'  <circle cx="{_fmt(cx)}" cy="{_fmt(cy)}" r="{_fmt(r)}" fill="{fill}"/>'
+
+
 def icon_svg(rounded: bool) -> str:
-    rx_attr = ' rx="64"' if rounded else ""
-    return (
-        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">\n'
-        f'  <rect width="512" height="512"{rx_attr} fill="{NAVY}"/>\n'
-        f'  <rect x="98" y="84" width="14" height="344" rx="7" fill="{SKY}"/>\n'
-        f'  <rect x="192" y="84" width="224" height="302" rx="19" fill="{SKY}"/>\n'
-        f'  <rect x="148" y="126" width="225" height="302" rx="19" fill="{WHITE}"/>\n'
-        f'  <circle cx="105" cy="171" r="18" fill="{SKY}"/>\n'
-        f'  <circle cx="105" cy="341" r="18" fill="{WHITE}"/>\n'
-        f'  <rect x="201.25" y="177" width="13.5" height="153" rx="6.75" fill="{NAVY}"/>\n'
-        f'  <rect x="253.75" y="177" width="13.5" height="200" rx="6.75" fill="{NAVY}"/>\n'
-        f'  <rect x="306.25" y="177" width="13.5" height="200" rx="6.75" fill="{NAVY}"/>\n'
-        f'</svg>\n'
-    )
+    rx_attr = f' rx="{ICON_RADIUS}"' if rounded else ""
+    lines = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {ICON_SIZE} {ICON_SIZE}" '
+        f'width="{ICON_SIZE}" height="{ICON_SIZE}">',
+        f'  <rect width="{ICON_SIZE}" height="{ICON_SIZE}"{rx_attr} fill="{NAVY}"/>',
+        *(_svg_rect(r) for r in ICON_RECTS),
+        *(_svg_circle(c) for c in ICON_CIRCLES),
+        *(_svg_rect(r) for r in ICON_BARS),
+        "</svg>",
+    ]
+    return "\n".join(lines) + "\n"
 
 
 def render_icon_master(rounded: bool = False) -> Image.Image:
-    # 512 viewBox の 4 倍（2048×2048）で描いてから縮小し、輪郭を滑らかにする
-    S = 2048
+    s = ICON_SIZE * ICON_SCALE
     if rounded:
-        img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+        img = Image.new("RGBA", (s, s), (0, 0, 0, 0))
         d = ImageDraw.Draw(img)
-        d.rounded_rectangle([0, 0, S - 1, S - 1], radius=256, fill=NAVY)
+        d.rounded_rectangle([0, 0, s - 1, s - 1], radius=ICON_RADIUS * ICON_SCALE, fill=NAVY)
     else:
-        img = Image.new("RGB", (S, S), NAVY)
+        img = Image.new("RGB", (s, s), NAVY)
         d = ImageDraw.Draw(img)
 
-    d.rounded_rectangle([392, 336, 448, 1712], radius=28, fill=SKY)
-    d.rounded_rectangle([768, 336, 1664, 1544], radius=76, fill=SKY)
-    d.rounded_rectangle([592, 504, 1492, 1712], radius=76, fill=WHITE)
-    d.ellipse([420 - 72, 684 - 72, 420 + 72, 684 + 72], fill=SKY)
-    d.ellipse([420 - 72, 1364 - 72, 420 + 72, 1364 + 72], fill=WHITE)
-    d.rounded_rectangle([805, 708, 859, 1320], radius=27, fill=NAVY)
-    d.rounded_rectangle([1015, 708, 1069, 1508], radius=27, fill=NAVY)
-    d.rounded_rectangle([1225, 708, 1279, 1508], radius=27, fill=NAVY)
+    for rect in ICON_RECTS:
+        _draw_rect(d, rect, ICON_SCALE)
+    for circle in ICON_CIRCLES:
+        _draw_circle(d, circle, ICON_SCALE)
+    for bar in ICON_BARS:
+        _draw_rect(d, bar, ICON_SCALE)
     return img
 
 
 def header_svg() -> str:
-    grid_c = blend(NAVY, "#0a57ad", 0.32)
-    rail_c = blend(NAVY, SKY, 0.58)
-    node0_c = blend(NAVY, SKY, 0.50)
-    node1_c = blend(NAVY, SKY, 0.75)
-    page0_c = blend(NAVY, "#1d6bc2", 0.55)
-    page1_c = blend(NAVY, SKY, 0.48)
-    ring_c = blend(NAVY, SKY, 0.42)
-
-    grid_lines = "\n".join(
-        f'  <line x1="{gx}" y1="0" x2="{gx}" y2="500" stroke="{grid_c}" stroke-width="1"/>'
-        for gx in range(150, 1500, 150)
-    )
-    return (
-        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 500" width="1500" height="500">\n'
-        f'  <rect width="1500" height="500" fill="{NAVY}"/>\n'
-        f'{grid_lines}\n'
-        f'  <rect x="130" y="245.5" width="1240" height="9" rx="4.5" fill="{rail_c}"/>\n'
-        f'  <circle cx="210" cy="250" r="11" fill="{node0_c}"/>\n'
-        f'  <circle cx="370" cy="250" r="11" fill="{node1_c}"/>\n'
-        f'  <circle cx="480" cy="250" r="11" fill="{SKY}"/>\n'
-        f'  <rect x="540" y="87" width="185" height="252" rx="17" fill="{page0_c}"/>\n'
-        f'  <rect x="710" y="103" width="185" height="252" rx="17" fill="{page1_c}"/>\n'
-        f'  <rect x="880" y="119" width="185" height="252" rx="17" fill="{SKY}"/>\n'
-        f'  <rect x="1050" y="135" width="185" height="252" rx="17" fill="{WHITE}"/>\n'
-        f'  <rect x="1094" y="177.5" width="11" height="126" rx="5.5" fill="{NAVY}"/>\n'
-        f'  <rect x="1137" y="177.5" width="11" height="166.5" rx="5.5" fill="{NAVY}"/>\n'
-        f'  <rect x="1179.5" y="177.5" width="11" height="166.5" rx="5.5" fill="{NAVY}"/>\n'
-        f'  <circle cx="1320" cy="250" r="23" fill="{ring_c}"/>\n'
-        f'  <circle cx="1320" cy="250" r="14" fill="{WHITE}"/>\n'
-        f'</svg>\n'
-    )
+    grid_lines = [
+        f'  <line x1="{gx}" y1="0" x2="{gx}" y2="{HEADER_H}" stroke="{HEADER_GRID_COLOR}" stroke-width="1"/>'
+        for gx in range(HEADER_GRID_STEP, HEADER_W, HEADER_GRID_STEP)
+    ]
+    page_rects = [
+        _svg_rect((x, y, HEADER_PAGE_W, HEADER_PAGE_H, HEADER_PAGE_R, fill))
+        for x, y, fill in HEADER_PAGES
+    ]
+    lines = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {HEADER_W} {HEADER_H}" '
+        f'width="{HEADER_W}" height="{HEADER_H}">',
+        f'  <rect width="{HEADER_W}" height="{HEADER_H}" fill="{NAVY}"/>',
+        *grid_lines,
+        _svg_rect(HEADER_RAIL),
+        *(_svg_circle(c) for c in HEADER_PAST_NODES),
+        *page_rects,
+        *(_svg_rect(b) for b in HEADER_BARS),
+        *(_svg_circle(c) for c in HEADER_END_NODES),
+        "</svg>",
+    ]
+    return "\n".join(lines) + "\n"
 
 
 def render_header() -> Image.Image:
-    # 1500×500 の 2 倍（3000×1000）で描いてから縮小する
-    W, H = 3000, 1000
-    img = Image.new("RGB", (W, H), NAVY)
+    w, h = HEADER_W * HEADER_SCALE, HEADER_H * HEADER_SCALE
+    img = Image.new("RGB", (w, h), NAVY)
     d = ImageDraw.Draw(img)
 
-    grid_c = blend(NAVY, "#0a57ad", 0.32)
-    for gx in range(300, W, 300):
-        d.line([gx, 0, gx, H], fill=grid_c, width=2)
+    for gx in range(HEADER_GRID_STEP * HEADER_SCALE, w, HEADER_GRID_STEP * HEADER_SCALE):
+        d.line([gx, 0, gx, h], fill=HEADER_GRID_COLOR, width=HEADER_SCALE)
 
-    ty = 500
-    rail_c = blend(NAVY, SKY, 0.58)
-    d.rounded_rectangle([260, ty - 9, 2740, ty + 9], radius=9, fill=rail_c)
+    _draw_rect(d, HEADER_RAIL, HEADER_SCALE)
+    for circle in HEADER_PAST_NODES:
+        _draw_circle(d, circle, HEADER_SCALE)
+    for x, y, fill in HEADER_PAGES:
+        _draw_rect(d, (x, y, HEADER_PAGE_W, HEADER_PAGE_H, HEADER_PAGE_R, fill), HEADER_SCALE)
+    for bar in HEADER_BARS:
+        _draw_rect(d, bar, HEADER_SCALE)
+    for circle in HEADER_END_NODES:
+        _draw_circle(d, circle, HEADER_SCALE)
 
-    for i, nx in enumerate((420, 740)):
-        nc = blend(NAVY, SKY, 0.5 + 0.25 * i)
-        d.ellipse([nx - 22, ty - 22, nx + 22, ty + 22], fill=nc)
-    d.ellipse([960 - 22, ty - 22, 960 + 22, ty + 22], fill=SKY)
-
-    pw, ph, pr = 370, 504, 34
-    pages = (
-        (1080, 174, blend(NAVY, "#1d6bc2", 0.55), None),
-        (1420, 206, blend(NAVY, SKY, 0.48), None),
-        (1760, 238, SKY, None),
-        (2100, 270, WHITE, NAVY),
-    )
-    for px, py, pfill, pbar in pages:
-        d.rounded_rectangle([px, py, px + pw, py + ph], radius=pr, fill=pfill)
-        if pbar:
-            bw = int(pw * 0.062)
-            br = bw // 2
-            top = py + int(ph * 0.17)
-            bot_long = py + int(ph * 0.83)
-            bot_short = py + int(ph * 0.67)
-            xs = (px + int(pw * 0.27), px + int(pw * 0.50), px + int(pw * 0.73))
-            for i, bx in enumerate(xs):
-                bot = bot_short if i == 0 else bot_long
-                d.rounded_rectangle([bx - bw // 2, top, bx + bw // 2, bot], radius=br, fill=pbar)
-
-    nx_end = 2640
-    ring_c = blend(NAVY, SKY, 0.42)
-    d.ellipse([nx_end - 46, ty - 46, nx_end + 46, ty + 46], fill=ring_c)
-    d.ellipse([nx_end - 28, ty - 28, nx_end + 28, ty + 28], fill=WHITE)
-
-    return img.resize((1500, 500), Image.Resampling.LANCZOS)
+    return img.resize((HEADER_W, HEADER_H), Image.Resampling.LANCZOS)
 
 
 def main() -> None:
@@ -159,12 +198,9 @@ def main() -> None:
         master_sq.resize((size, size), Image.Resampling.LANCZOS).save(OUT / fname, optimize=True)
 
     master_rd = render_icon_master(rounded=True)
-    im48 = master_rd.resize((48, 48), Image.Resampling.LANCZOS)
-    im32 = master_rd.resize((32, 32), Image.Resampling.LANCZOS)
-    im16 = master_rd.resize((16, 16), Image.Resampling.LANCZOS)
-    im32.save(OUT / "favicon-32x32.png", optimize=True)
-    im16.save(OUT / "favicon-16x16.png", optimize=True)
-    im48.save(OUT / "favicon.ico", format="ICO", append_images=[im32, im16])
+    master_rd.resize((32, 32), Image.Resampling.LANCZOS).save(OUT / "favicon-32x32.png", optimize=True)
+    master_rd.resize((16, 16), Image.Resampling.LANCZOS).save(OUT / "favicon-16x16.png", optimize=True)
+    master_rd.save(OUT / "favicon.ico", format="ICO", sizes=ICO_SIZES)
 
     (OUT / "twitter-header.svg").write_text(header_svg(), encoding="utf-8", newline="\n")
     render_header().save(OUT / "twitter-header-1500x500.png", optimize=True)
