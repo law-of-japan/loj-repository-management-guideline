@@ -15,12 +15,6 @@ LoJ（Law of Japan）のウェブサイト・GitHub組織・公式SNSアカウ�
 
 ヘッダー画像の背景グリッド線・背面頁・タイムラインの階調には、上の主色と補助色をもとにした中間色（`generate.py` 内で混色して算出）を使っています。
 
-## ヘッダーのタグライン
-
-ヘッダー画像には、[タグライン](../docs/vision.md)「その条文、いつから？ なぜ？」を左上に、版の鎖と頁を右に置きます。左下はXの丸アイコンが重なるので、何も置きません。
-
-文字はNoto Sans JP（太さ700）を輪郭にしたものです。見る環境に書体がなくても、同じ形で表示されます。
-
 ## ファイル一覧
 
 | ファイル | 仕様 | 主な用途 |
@@ -35,10 +29,8 @@ LoJ（Law of Japan）のウェブサイト・GitHub組織・公式SNSアカウ�
 | `icon-512.png` | 512×512 PNG（正方形・透過なし） | `loj-site` の共通 `og:image`（`twitter:card="summary"`） |
 | `github-org-icon-1024.png` | 1024×1024 PNG（正方形・透過なし） | GitHub 組織アイコン・X（Twitter）プロフィール画像 |
 | `twitter-header.svg` | 1500×500 SVG | X（Twitter）ヘッダーのベクターマスター |
-| `twitter-header-1500x500.png` | 1500×500 PNG | X（Twitter）ヘッダー画像（タグライン入り。左下の丸アイコン重複を避けた構図） |
+| `twitter-header-1500x500.png` | 1500×500 PNG | X（Twitter）ヘッダー画像（左下の丸アイコン重複を避けた構図） |
 | `generate.py` | Python スクリプト（要 Pillow 9.1 以降） | 上記の SVG・PNG・ICO をすべて生成する |
-| `tagline_path.py` | Python のデータ | タグラインの輪郭。`outline_tagline.py` が書き出す（手で直さない） |
-| `outline_tagline.py` | Python スクリプト（要 fontTools と Noto Sans JP の可変フォント） | タグラインの文言・書体・大きさを変えるときだけ使う |
 
 ## 作り直し方
 
@@ -46,10 +38,4 @@ LoJ（Law of Japan）のウェブサイト・GitHub組織・公式SNSアカウ�
 
 ```sh
 python brand/generate.py
-```
-
-タグラインの文言・書体・大きさ・位置を改めるときは、先に `outline_tagline.py` を直して実行し、輪郭を書き出し直します。
-
-```sh
-python brand/outline_tagline.py <NotoSansJP-VF.ttf のパス>
 ```
