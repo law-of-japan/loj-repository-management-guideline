@@ -7,8 +7,12 @@ Pillow 9.1 以降が要る。出力先は、このスクリプトと同じディ
 
 from __future__ import annotations
 
+import math
+import re
 from pathlib import Path
 from PIL import Image, ImageDraw
+
+from tagline_path import TAGLINE, TAGLINE_PATH
 
 OUT = Path(__file__).resolve().parent
 
@@ -49,32 +53,33 @@ ICON_BARS = (
 ICO_SIZES = [(16, 16), (24, 24), (32, 32), (48, 48)]
 
 # ヘッダーの共通色・ジオメトリ（1500×500 基準座標）
+# 左上にタグライン、右に版の鎖と頁を置く。左下は X の丸アイコンが重なるので空ける。
 # 装飾線・背面頁の中間色は、主色（NAVY）と補助色（SKY）等を混色して作る
 HEADER_W, HEADER_H = 1500, 500
 HEADER_SCALE = 2    # 3000×1000 で描画して縮小する
 HEADER_GRID_STEP = 150
 HEADER_GRID_COLOR = blend(NAVY, "#0a57ad", 0.32)
-HEADER_RAIL = (130, 245.5, 1240, 9, 4.5, blend(NAVY, SKY, 0.58))
+HEADER_RAIL = (790, 245.5, 660, 9, 4.5, blend(NAVY, SKY, 0.58))
 HEADER_PAST_NODES = (
-    (210, 250, 11, blend(NAVY, SKY, 0.50)),
-    (370, 250, 11, blend(NAVY, SKY, 0.75)),
-    (480, 250, 11, SKY),
+    (815, 250, 11, blend(NAVY, SKY, 0.50)),
+    (855, 250, 11, blend(NAVY, SKY, 0.75)),
+    (892, 250, 11, SKY),
 )
 HEADER_PAGE_W, HEADER_PAGE_H, HEADER_PAGE_R = 185, 252, 17
 HEADER_PAGES = (
-    (540, 87, blend(NAVY, "#1d6bc2", 0.55)),
-    (710, 103, blend(NAVY, SKY, 0.48)),
-    (880, 119, SKY),
-    (1050, 135, WHITE),
+    (925, 100, blend(NAVY, "#1d6bc2", 0.55)),
+    (1012, 111, blend(NAVY, SKY, 0.48)),
+    (1099, 122, SKY),
+    (1186, 133, WHITE),
 )
 HEADER_BARS = (
-    (1094, 177.5, 11, 126, 5.5, NAVY),
-    (1137, 177.5, 11, 166.5, 5.5, NAVY),
-    (1179.5, 177.5, 11, 166.5, 5.5, NAVY),
+    (1230, 175.5, 11, 126, 5.5, NAVY),
+    (1273, 175.5, 11, 166.5, 5.5, NAVY),
+    (1315.5, 175.5, 11, 166.5, 5.5, NAVY),
 )
 HEADER_END_NODES = (
-    (1320, 250, 23, blend(NAVY, SKY, 0.42)),
-    (1320, 250, 14, WHITE),
+    (1412, 250, 23, blend(NAVY, SKY, 0.42)),
+    (1412, 250, 14, WHITE),
 )
 
 
@@ -93,6 +98,61 @@ def _draw_circle(d: ImageDraw.ImageDraw, circle: tuple[float, float, float, str]
     cx, cy, r, fill = circle
     cx_s, cy_s, r_s = round(cx * scale), round(cy * scale), round(r * scale)
     d.ellipse([cx_s - r_s, cy_s - r_s, cx_s + r_s, cy_s + r_s], fill=fill)
+
+
+def _path_contours(path: str, steps: int = 12) -> list[list[tuple[float, float]]]:
+    """SVG のパス（M・L・H・V・Q・Z の絶対座標）を、輪郭ごとの折れ線にする。"""
+    contours: list[list[tuple[float, float]]] = []
+    for cmd, args in re.findall(r"([A-Z])([^A-Z]*)", path):
+        n = [float(v) for v in re.findall(r"-?\d+(?:\.\d+)?", args)]
+        if cmd == "M":
+            contours.append(list(zip(n[::2], n[1::2])))    # 二つ目からの座標は、L の省略
+        elif cmd == "L":
+            contours[-1] += zip(n[::2], n[1::2])
+        elif cmd == "H":
+            contours[-1].append((n[-1], contours[-1][-1][1]))
+        elif cmd == "V":
+            contours[-1].append((contours[-1][-1][0], n[-1]))
+        elif cmd == "Q":
+            for cx, cy, x, y in zip(*(n[i::4] for i in range(4))):
+                x0, y0 = contours[-1][-1]
+                contours[-1] += [
+                    ((1 - t) ** 2 * x0 + 2 * t * (1 - t) * cx + t * t * x,
+                     (1 - t) ** 2 * y0 + 2 * t * (1 - t) * cy + t * t * y)
+                    for t in (i / steps for i in range(1, steps + 1))
+                ]
+        elif cmd != "Z":
+            raise ValueError(f"対応していないパスの命令: {cmd}")
+    return contours
+
+
+def _path_mask(path: str, size: tuple[int, int], scale: int = 8) -> Image.Image:
+    """パスを塗った濃淡のマスクを作る。
+
+    可変フォントの輪郭は自分自身と交わるので、SVG の既定と同じ nonzero の規則で、走査線ごとに塗る。
+    （Pillow の polygon は交わった所が抜ける）
+    """
+    mask = Image.new("L", (size[0] * scale, size[1] * scale), 0)
+    d = ImageDraw.Draw(mask)
+    crossings: dict[int, list[tuple[float, int]]] = {}
+    for c in _path_contours(path):
+        for (x0, y0), (x1, y1) in zip(c, c[1:] + c[:1]):
+            if y0 == y1:
+                continue
+            turn = 1 if y0 < y1 else -1
+            top, bottom = sorted((y0 * scale, y1 * scale))
+            for row in range(math.ceil(top - 0.5), math.ceil(bottom - 0.5)):
+                t = ((row + 0.5) / scale - y0) / (y1 - y0)
+                crossings.setdefault(row, []).append(((x0 + (x1 - x0) * t) * scale, turn))
+    for row, points in crossings.items():
+        points.sort()
+        winding = 0
+        for (x, turn), (next_x, _) in zip(points, points[1:]):
+            winding += turn
+            first, last = math.ceil(x - 0.5), math.ceil(next_x - 0.5) - 1
+            if winding and first <= last:
+                d.line([first, row, last, row], fill=255)
+    return mask.resize(size, Image.Resampling.BOX)
 
 
 def _svg_rect(rect: tuple[float, float, float, float, float, str]) -> str:
@@ -150,7 +210,8 @@ def header_svg() -> str:
     ]
     lines = [
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {HEADER_W} {HEADER_H}" '
-        f'width="{HEADER_W}" height="{HEADER_H}">',
+        f'width="{HEADER_W}" height="{HEADER_H}" role="img">',
+        f'  <title>LoJ（Law of Japan） {TAGLINE}</title>',
         f'  <rect width="{HEADER_W}" height="{HEADER_H}" fill="{NAVY}"/>',
         *grid_lines,
         _svg_rect(HEADER_RAIL),
@@ -158,6 +219,7 @@ def header_svg() -> str:
         *page_rects,
         *(_svg_rect(b) for b in HEADER_BARS),
         *(_svg_circle(c) for c in HEADER_END_NODES),
+        f'  <path d="{TAGLINE_PATH}" fill="{WHITE}"/>',
         "</svg>",
     ]
     return "\n".join(lines) + "\n"
@@ -181,7 +243,9 @@ def render_header() -> Image.Image:
     for circle in HEADER_END_NODES:
         _draw_circle(d, circle, HEADER_SCALE)
 
-    return img.resize((HEADER_W, HEADER_H), Image.Resampling.LANCZOS)
+    img = img.resize((HEADER_W, HEADER_H), Image.Resampling.LANCZOS)
+    img.paste(WHITE, (0, 0, HEADER_W, HEADER_H), _path_mask(TAGLINE_PATH, img.size))
+    return img
 
 
 def main() -> None:
