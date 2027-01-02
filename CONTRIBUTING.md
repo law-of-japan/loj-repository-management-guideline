@@ -8,18 +8,19 @@
 法令リポジトリのデータの形式は、[LoJ規範仕様](https://github.com/law-of-japan/loj-spec/blob/main/spec/README.md)（以下「仕様」）で定めます。このガイドラインは、仕様に従って法令リポジトリを運用するための手順と約束を定めるものです。本文中の`RID-03`等は、仕様の要件IDです。
 
 - このガイドラインと仕様が食い違う場合は、仕様に従ってください。食い違いを見つけた場合は、このガイドラインの誤りとして報告してください。
-- 新しく書くデータの版は、次の組です（仕様の[組み合わせて使える版](https://github.com/law-of-japan/loj-spec/blob/main/spec/README.md#組み合わせて使える版)の組11）。
+- 新しく書くデータの版は、次の組です（仕様の[組み合わせて使える版](https://github.com/law-of-japan/loj-spec/blob/main/spec/README.md#組み合わせて使える版)の組13）。
 
   | ファイル | schemaVersion |
   |---|---|
   | 版パッケージ（`law.yaml`と本文のMarkdown） | `loj/v1alpha4` |
-  | 履歴マニフェスト（`history.yaml`） | `loj-history/v1alpha1` |
-  | 字体注記（`glyphs.yaml`） | `loj-glyphs/v1alpha2` |
+  | 履歴マニフェスト（`history.yaml`） | `loj-history/v1alpha2` |
+  | 字体注記（`glyphs.yaml`） | `loj-glyphs/v1alpha3` |
+  | 照合記録（`collation.yaml`） | `loj-collation/v1alpha1` |
   | 再構築報告（`rebuild.yaml`） | `loj-rebuild/v1alpha2` |
   | 登録台帳のRecord（`records/<Record ID>.yaml`） | `loj-registry/v1alpha1` |
 
-- 再構築報告は、従来の形式の既存のリポジトリから移したRecordにだけ置きます。組11に付けられる再構築報告の版は`loj-rebuild/v1alpha2`です。
-- 既に別の組（`loj/v1alpha2`の組1、`loj/v1alpha3`の組5等）で書いた法令リポジトリは、そのままでかまいません。一つの法令リポジトリの中では、版を加えるときも、同じ組の版で書きます。
+- 再構築報告は、従来の形式の既存のリポジトリから移したRecordにだけ置きます。組13に付けられる再構築報告の版は`loj-rebuild/v1alpha2`です。
+- 既に別の組（`loj/v1alpha2`の組1、`loj/v1alpha3`の組5、`loj/v1alpha4`と`loj-history/v1alpha1`の組11等）で書いた法令リポジトリは、そのままでかまいません。一つの法令リポジトリの中では、版を加えるときも、同じ組の版で書きます。組を上げる場合の順序とコミットの分け方は、[字体注記の仕様](https://github.com/law-of-japan/loj-spec/blob/main/spec/loj-glyphs/v1alpha3/01-glyphs.md)の冒頭にあります。組5からは、先に版パッケージを`migration`のコミットで移して組11にします。組11からは、履歴マニフェストとすべての字体注記を、一つの`metadata`のコミットで移します。
 - `loj/v1alpha1`は凍結した版です。新しいデータを`loj/v1alpha1`で書かないでください。
 - 従来の形式（このガイドラインの以前の版に従ったもの）の既存の法令リポジトリは、原典から作り直して新しい形式へ移します。手順は[従来の形式の既存のリポジトリを移すとき](docs/migrating-legacy-repositories.md)を参照してください。ただし、既存の法令リポジトリの移行は、仕様の検査器ができてから始めます。検査器がないと、移したデータが仕様に適合することを確かめられないためです。
 
@@ -117,7 +118,7 @@ flowchart LR
 | [新しい版を加えるとき](docs/adding-a-revision.md) | 既にある法令リポジトリに、改正による新しい版を加えるとき。作業の順に、下の各文書の該当する箇所を案内します |
 | [本文・データを書くとき](docs/writing-data.md) | 本文、`law.yaml`、`history.yaml`、`glyphs.yaml`等を書くとき。書式、原典資料、文字の扱い、未施行の法令、参照の書き方 |
 | [原典を写すときの参考](docs/transcription-tips.md) | 原典の画像から本文を起こし、見比べるとき。規則ではなく、助けになるコツと実例を集めた参考資料です |
-| [原典の画像等を保存するとき](docs/source-artifacts.md) | 原典資料の画像等を取得し、保存し、`history.yaml`に記録するとき。保存方式（共通アーカイブ）、複製への同期、既存の画像、`fixed`の書き方、取得元の記録 |
+| [原典の画像等を保存するとき](docs/source-artifacts.md) | 原典資料の画像等を取得し、保存し、`history.yaml`に記録するとき。保存方式（共通アーカイブ）、複製への同期、既存の画像、`artifacts`と`fixed`の書き方、取得元の記録 |
 | [コミットし、マージするとき](docs/committing-and-merging.md) | 作業ブランチを切り、コミットし、PRをマージするとき。ブランチ、変更の種類の宣言、コミットメッセージ、README.mdの更新、法令番号の表記 |
 | [従来の形式の既存のリポジトリを移すとき](docs/migrating-legacy-repositories.md) | このガイドラインの以前の版に従った既存のリポジトリを、新しい形式へ移すとき。本文の作業を始める前に済ませること、既存の名称とブランチ、`main`の始め方 |
 

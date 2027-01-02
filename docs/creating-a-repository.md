@@ -51,13 +51,14 @@
   history.yaml                 # 履歴マニフェスト
   rebuild.yaml                 # 再構築報告（既存のリポジトリから移したRecordだけ）
   docs/sources/
-    downloads.json             # 原典の画像等の取得元（画像等を取得した場合だけ）
+    downloads.json             # 原典の画像等の取得元（loj-history/v1alpha1の場合。ほかは任意）
   versions/
     <revision_id>/             # 版（Revision）ごとのディレクトリ
       law.yaml                 # 版パッケージのManifest（loj/v1alpha4）
       main.md                  # 本則
       supplement.md            # 附則
       glyphs.yaml              # 字体注記（注記がある場合）
+      collation.yaml           # 照合記録（置く場合）
 ```
 
 - history.yaml
@@ -71,18 +72,20 @@
   - ファイルの分け方は任意ですが、本則を`main.md`に、附則を`supplement.md`（附則が複数ある場合はkeyごとのファイル）にまとめることを基本とします。従来の`chapterX.md`のような章ごとのファイル分割やディレクトリによる分類は、求めません。
 - glyphs.yaml
   - 字体注記です。注記する字がある版にだけ置き、`law.yaml`の`documents`には列挙しません（GLYPH-01）。
+- collation.yaml
+  - 照合記録です。本文のある版に置くことを勧めます（COLL-01、[照合記録](writing-data.md#照合記録)）。`law.yaml`の`documents`には列挙しません。
 - rebuild.yaml
   - 既存のリポジトリから原典による再構築で移したRecordにだけ置く、作業の記録です。
 - README.md
   - 表示のための基礎情報です。README.mdの内容を、参照の解決や同一性の判断に使ってはいけません。書き方は[README.mdの書き方](#readmemdの書き方)を参照してください。
 - docs/sources/downloads.json
-  - 原典の画像等を取得したURL、取得日、SHA-256の記録です。画像等を取得した場合だけ置きます。正本のデータの外のファイルです（CHG-01）。新しい法令リポジトリでは、画像等そのものは`docs/sources/`にもコミットせず、共通アーカイブに置きます（[原典の画像等を保存するとき](source-artifacts.md)）。
+  - 原典の画像等を取得したURL、取得日、SHA-256の記録です。`loj-history/v1alpha1`で書いた法令リポジトリで、画像等を取得した場合に置きます。`loj-history/v1alpha2`では`history.yaml`の`artifacts`に記録するので、置かなくてかまいません（[取得元の記録](source-artifacts.md#取得元の記録)）。正本のデータの外のファイルです（CHG-01）。新しい法令リポジトリでは、画像等そのものは`docs/sources/`にもコミットせず、共通アーカイブに置きます（[原典の画像等を保存するとき](source-artifacts.md)）。
 - .gitattributes、.gitignore、.github/workflows/validate.yml
   - 正本のデータの外のファイルです（CHG-01）。置き方は、[検証のワークフローと`.gitattributes`](#検証のワークフローとgitattributes)を参照してください。
 
 本文を収録していない法令で法令リポジトリを持つ場合は、`history.yaml`だけを置き、`versions/`を置かなくてかまいません（HIST-01）。
 
-完全な例として、仕様の適合ケースの正例（[rebuild-001](https://github.com/law-of-japan/loj-spec/tree/main/conformance/loj-rebuild/v1alpha2/valid/rebuild-001/repo)、国民の祝日に関する法律。既存のリポジトリから移した例なので`rebuild.yaml`があり、`law.yaml`は`loj/v1alpha3`、`glyphs.yaml`は`loj-glyphs/v1alpha1`で書かれています。新しく書くときは`loj/v1alpha4`、`loj-glyphs/v1alpha2`とします）を参照してください。
+完全な例として、[国旗及び国歌に関する法律の法令リポジトリ](https://github.com/law-of-japan/9j331epxx7)を参照してください。既存のリポジトリから移した例は、仕様の適合ケースの正例（[rebuild-001](https://github.com/law-of-japan/loj-spec/tree/main/conformance/loj-rebuild/v1alpha2/valid/rebuild-001/repo)、国民の祝日に関する法律）にあります。この例は組3で書かれているので、`rebuild.yaml`以外のファイルは、[各ファイルの内容と書式](writing-data.md#各ファイルの内容と書式)の表の版で書いてください。
 
 各ファイルの書き方は、[本文・データを書くとき](writing-data.md)を参照してください。
 

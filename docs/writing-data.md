@@ -11,13 +11,14 @@
 | ファイル | schemaVersion | 仕様 |
 |---|---|---|
 | `law.yaml`と本文のMarkdown | `loj/v1alpha4` | [loj/v1alpha4](https://github.com/law-of-japan/loj-spec/blob/main/spec/v1alpha4/01-overview.md) |
-| `history.yaml` | `loj-history/v1alpha1` | [loj-history/v1alpha1](https://github.com/law-of-japan/loj-spec/blob/main/spec/loj-history/v1alpha1/01-history.md) |
-| `glyphs.yaml` | `loj-glyphs/v1alpha2` | [loj-glyphs/v1alpha2](https://github.com/law-of-japan/loj-spec/blob/main/spec/loj-glyphs/v1alpha2/01-glyphs.md) |
+| `history.yaml` | `loj-history/v1alpha2` | [loj-history/v1alpha2](https://github.com/law-of-japan/loj-spec/blob/main/spec/loj-history/v1alpha2/01-history.md) |
+| `glyphs.yaml` | `loj-glyphs/v1alpha3` | [loj-glyphs/v1alpha3](https://github.com/law-of-japan/loj-spec/blob/main/spec/loj-glyphs/v1alpha3/01-glyphs.md) |
+| `collation.yaml` | `loj-collation/v1alpha1` | [loj-collation/v1alpha1](https://github.com/law-of-japan/loj-spec/blob/main/spec/loj-collation/v1alpha1/01-collation.md) |
 | `rebuild.yaml` | `loj-rebuild/v1alpha2` | [loj-rebuild/v1alpha2](https://github.com/law-of-japan/loj-spec/blob/main/spec/loj-rebuild/v1alpha2/01-rebuild.md) |
 
-官報ではなく布告等の頒布で公布された法令（[下の節](#布告等の頒布で公布された法令)）は、`glyphs.yaml`を置かない場合も、`loj-glyphs/v1alpha2`を含む組（[組み合わせて使える版](https://github.com/law-of-japan/loj-spec/blob/main/spec/README.md#組み合わせて使える版)。上の表の組11はこれに当たります）で書きます。`loj-glyphs/v1alpha1`のGLYPH-07は字体の根拠を官報に限り、配布本と『法令全書』等の底本を記録する方法を持たないためです。既に`loj/v1alpha3`で書いたリポジトリでは組5が、`loj/v1alpha2`で書いたリポジトリでは組4がこれに当たります。
+官報ではなく布告等の頒布で公布された法令（[下の節](#布告等の頒布で公布された法令)）は、`glyphs.yaml`を置かない場合も、`loj-glyphs/v1alpha2`以降を含む組（[組み合わせて使える版](https://github.com/law-of-japan/loj-spec/blob/main/spec/README.md#組み合わせて使える版)。上の表の組13はこれに当たります）で書きます。`loj-glyphs/v1alpha1`のGLYPH-07は字体の根拠を官報に限り、配布本と『法令全書』等の底本を記録する方法を持たないためです。既に書いたリポジトリでは、`loj/v1alpha4`の組11、`loj/v1alpha3`の組5、`loj/v1alpha2`の組4もこれに当たります。
 
-`law.yaml`と本文のMarkdownの例は、`loj/v1alpha4`の[国旗及び国歌に関する法律の制定時の版](https://github.com/law-of-japan/9j331epxx7/tree/main/versions/q99t5nvf)を参照してください。再構築報告を含む構成は、[法令リポジトリ全体の例](https://github.com/law-of-japan/loj-spec/tree/main/conformance/loj-rebuild/v1alpha2/valid/rebuild-001/repo)で確認できます。後の例の`law.yaml`は`loj/v1alpha3`、`glyphs.yaml`は`loj-glyphs/v1alpha1`で書かれているので、新しく書くときは`loj/v1alpha4`、`loj-glyphs/v1alpha2`に読み替えてください。
+組13で書いた例は、[国旗及び国歌に関する法律の法令リポジトリ](https://github.com/law-of-japan/9j331epxx7)を参照してください。再構築報告を含む構成は、[法令リポジトリ全体の例](https://github.com/law-of-japan/loj-spec/tree/main/conformance/loj-rebuild/v1alpha2/valid/rebuild-001/repo)で確認できます。後の例は組3で書かれているので、再構築報告以外のファイルは、上の表の版で書いてください。
 
 本文のMarkdownについて、注意すべきことは以下です。詳細と、以下にない事項は仕様に従ってください。
 
@@ -43,9 +44,9 @@
 
 - 同じ号の官報の別の複製で読めた場合は、その字を官報の字として転記します。その字に `illegible` は付けません。読めた複製は `history.yaml` に別のSource（`kind: promulgation`）として登録し、`title` に官報の号と複製を識別できる所蔵・撮影情報を書きます。その版の `text.sources` からもこのSourceを指します。
 - 官報で読めない場合は、入手できる御署名原本等の該当箇所を確かめます。その資料で読めた字を採用するときは、見えている部分とも合うことを確かめ、その資料を `history.yaml` の別のSourceとして登録します。`glyphs.yaml` に `illegible`、`basis: otherSource` として、`evidence` から、官報で読めない箇所と、ほかの原典で読めた箇所をそれぞれのSourceで指します。
-- 字を決められない場合は本文に〓（U+3013）を置き、`glyphs.yaml` に `illegible` として該当箇所と根拠を記録します。官報で見えている部分とほかの原典の字が合わない場合や、原典の間で字が食い違う場合は、官報正誤を確認します。正誤があればその訂正を反映し、見つからなければ〓の注記に加えて、その版の `text.variances` に食い違いを `verification: disputed` として記録します。詳しくは[字体注記仕様のGLYPH-02・05・06・07](https://github.com/law-of-japan/loj-spec/blob/main/spec/loj-glyphs/v1alpha2/01-glyphs.md)を参照してください。
+- 字を決められない場合は本文に〓（U+3013）を置き、`glyphs.yaml` に `illegible` として該当箇所と根拠を記録します。官報で見えている部分とほかの原典の字が合わない場合や、原典の間で字が食い違う場合は、官報正誤を確認します。正誤があればその訂正を反映し、見つからなければ〓の注記に加えて、その版の `text.variances` に食い違いを `verification: disputed` として記録します。詳しくは[字体注記仕様のGLYPH-02・05・06・07](https://github.com/law-of-japan/loj-spec/blob/main/spec/loj-glyphs/v1alpha3/01-glyphs.md)を参照してください。
 
-原典資料の画像等の保存先と、`history.yaml`のSourceの`fixed`の書き方は、[原典の画像等を保存するとき](source-artifacts.md)を参照してください。画像等は法令リポジトリにコミットせず、ハッシュと取得元を記録します。
+原典資料の画像等の保存先と、`history.yaml`のSourceの`artifacts`の書き方は、[原典の画像等を保存するとき](source-artifacts.md)を参照してください。画像等は法令リポジトリにコミットせず、ハッシュと取得元を記録します。
 
 従来の形式の既存のリポジトリの本文（旧本文）を下書きにするときは、[旧本文を下書きにするとき](migrating-legacy-repositories.md#旧本文を下書きにするとき)を参照してください。
 
@@ -53,7 +54,7 @@
 
 ### 布告等の頒布で公布された法令
 
-官報の創刊（明治16年7月）より前の法令の多くは、官報への掲載ではなく、布告等の配布本の頒布で公布されました。このような法令では、政府が公布時に発行・頒布した配布本が公布された本文です。布告等が別冊を本文として指定する場合は、その別冊も含みます（GLYPH-07）。官報の創刊日は個々の法令の公布方法を示さないので、公布方法は法令ごとに確かめます（[DDR-021](https://github.com/law-of-japan/loj-spec/blob/main/docs/design-decisions/021-glyph-notes.md#布告の頒布で公布された法令v1alpha2)）。仕様の規則は、[loj-glyphs/v1alpha2のGLYPH-07](https://github.com/law-of-japan/loj-spec/blob/main/spec/loj-glyphs/v1alpha2/01-glyphs.md#glyph-07-字体の根拠とする資料)を参照してください。
+官報の創刊（明治16年7月）より前の法令の多くは、官報への掲載ではなく、布告等の配布本の頒布で公布されました。このような法令では、政府が公布時に発行・頒布した配布本が公布された本文です。布告等が別冊を本文として指定する場合は、その別冊も含みます（GLYPH-07）。官報の創刊日は個々の法令の公布方法を示さないので、公布方法は法令ごとに確かめます（[DDR-021](https://github.com/law-of-japan/loj-spec/blob/main/docs/design-decisions/021-glyph-notes.md#布告の頒布で公布された法令v1alpha2)）。仕様の規則は、[loj-glyphs/v1alpha3のGLYPH-07](https://github.com/law-of-japan/loj-spec/blob/main/spec/loj-glyphs/v1alpha3/01-glyphs.md#glyph-07-字体の根拠とする資料)を参照してください。
 
 原典資料は、次の順に選びます。
 
@@ -121,6 +122,16 @@
 原典照合の文字単位の比較規則と、派生処理の仕様は、引き続き未決定です。
 
 原典の表記を記録するデータ（`law.yaml`の`law.number`、登録台帳の番号主張の`raw`、時点値の`raw`等）は、原典の表記をそのまま記録します（CHAR-01、REG-03、TIME-02）。コミットメッセージ等での[法令番号の表記の統一](committing-and-merging.md#法令番号の漢数字での表記)は、これらのデータには適用しません。
+
+## 照合記録
+
+照合記録（`versions/<revision_id>/collation.yaml`）は、本文の箇所ごとに、原典のどの画像等のどこと照合したかを記録するファイルです。新しく収録する本文のある版には、置くことを勧めます。必須ではありません（COLL-01）。条の多い法令等では、置かずに収録し、後から加えてもかまいません。
+
+- 照合記録があると、検査器が原典照合（`L3/sourceMatch`）で、本文と、原典から別に起こした字（`transcription`）を比べられます。照合記録がない版や、項目のない箇所は、違反ではなく判定不能になります（SRCM-02）。
+- `transcription`は、原典を見て起こします。本文を写してはいけません。写すと必ず一致し、照合になりません。OCRの出力そのものも、比較の基準にしません（COLL-01）。
+- `evidence`には、照合した箇所の`locator`と、その画像等の`digest`（`artifacts`）を書きます。`digest`がないと判定不能になります（SRCM-02）。
+- 人が原典と照合して確かめるまでは、`verification`を`unverified`とし、`reason`に理由（「人の確認を受けていない」等）を書きます。
+- 例は、[教育基本法（昭和二十二年法律第二十五号）の照合記録](https://github.com/law-of-japan/kfyevv8xbz/blob/main/versions/nh7mm099/collation.yaml)を参照してください。
 
 ## 未施行の法令がある場合の取り扱い
 
