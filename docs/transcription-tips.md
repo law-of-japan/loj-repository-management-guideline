@@ -144,7 +144,7 @@ im.resize((2 * r * scale, 2 * r * scale), Image.LANCZOS).save("crop.png")
 
 （官報 昭和22年8月31日 号外 1頁、労働省設置法附則第十四條。国立国会図書館デジタルコレクション）
 
-行の途中だけを小さい二行に分けて組む二行割り（割注）も、右の行、左の行の順に読んでから、元の行に戻ります。改行を本文に書くかどうかは、[MD-04](https://github.com/law-of-japan/loj-spec/blob/main/spec/v1alpha3/03-markdown.md#md-04-字間と改行)で決まっています。
+行の途中だけを小さい二行に分けて組む二行割り（割注）も、右の行、左の行の順に読んでから、元の行に戻ります。改行を本文に書くかどうかは、[MD-04](https://github.com/law-of-japan/loj-spec/blob/main/spec/v1alpha4/03-markdown.md#md-04-字間と改行)で決まっています。
 
 ### 句読点の抜け
 
