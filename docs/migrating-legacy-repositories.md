@@ -60,7 +60,7 @@
 - 旧コミットの上に`main`を始めることもできますが、その場合は、変更検査に旧履歴の境界（`main`の最初のコミットの親）を毎回与える必要があります（CHG-03）。境界は、ファイルやコミットメッセージから推定されません。境界を与えずに検査すると、baseを与えなければ旧コミットが宣言のないコミットとして不合格になり（CHG-03）、旧コミットをbaseに与えても`main`の最初のコミットが範囲の外の変更として不合格になります（CHG-02）。追加の設定が要らないように、これから移すリポジトリでは親のないコミットから始めてください。
 - 既に旧コミットの上に`main`を始めて公開したリポジトリでは、`main`を作り直しません。作り直すには、mainブランチにforce pushすることになるためです（[ブランチの取り扱い](committing-and-merging.md#ブランチの取り扱い)）。
 
-旧コミットの上に`main`を始めたリポジトリでは、[検証のワークフロー](creating-a-repository.md#検証のワークフローとgitattributes)の`legacy-boundary`に旧履歴の境界の完全なSHAを書き、`change-base`にも同じSHAを書きます。PRでも`main`へのpushでも手動の実行でも、`main`の最初のコミットから検査するためです（`legacy-boundary`は、`change-base`と一緒にしか与えられません）。次は、[19500502-law-131](https://github.com/law-of-japan/19500502-law-131)の設定を、loj-validator 0.2.0のリリースのバイナリを使う形に改めたものです。
+旧コミットの上に`main`を始めたリポジトリでは、[検証のワークフロー](creating-a-repository.md#検証のワークフローとgitattributes)の`legacy-boundary`に旧履歴の境界の完全なSHAを書き、`change-base`にも同じSHAを書きます。PRでも`main`へのpushでも手動の実行でも、`main`の最初のコミットから検査するためです（`legacy-boundary`は、`change-base`と一緒にしか与えられません）。次は、[19500502-law-131](https://github.com/law-of-japan/19500502-law-131)の設定を、loj-validator 0.2.2のリリースのバイナリを使う形に改めたものです。
 
 ```yaml
 # .github/workflows/validate.yml
@@ -76,11 +76,11 @@ permissions:
 
 jobs:
   law:
-    uses: law-of-japan/loj-validator/.github/workflows/validate-law.yml@9a2a1e5a7b8e507173bb2e42c0540b097d223e38
+    uses: law-of-japan/loj-validator/.github/workflows/validate-law.yml@c25847988837ef33196aee1af1cfb8d6d9cbf84b
     with:
-      validator-ref: 9a2a1e5a7b8e507173bb2e42c0540b097d223e38
-      validator-version: 0.2.0
-      validator-sha256: c85491a00de1fff694f30b8fdbc396aa12f48d7e0ccc8cc2d853c9acd5299754
+      validator-ref: c25847988837ef33196aee1af1cfb8d6d9cbf84b
+      validator-version: 0.2.2
+      validator-sha256: b19bdad9827d1a2b312736b3326829ed69a54757f2f31e8e8f520e28d1b08208
       # Validate every canonical commit, including on manual runs and initial pushes.
       change-base: 3fcc2b5caf59801f6e64e0355f3c038f5e3989ef
       legacy-boundary: 3fcc2b5caf59801f6e64e0355f3c038f5e3989ef

@@ -95,7 +95,7 @@
 - 字句は、紙面のまま写し、直しません。誤植と判断した根拠（目録、前後の番号、正誤等）は、その本文を加えたコミットの本文に書きます。
 - 構造の見出しの誤植（第三節と第五節の間の「節四節」、二つ目の「第百二十條」等）は、見出しのラベルを紙面のまま書き、種類と番号を`heading`のマーカーで与えます（[loj/v1alpha4のHEAD-05](https://github.com/law-of-japan/loj-spec/blob/main/spec/v1alpha4/04-headings.md#head-05-底本の誤りのある見出し)）。
 - 号の表示番号と本文の間に区切りがない場合（「一重罪」等）は、空白を加えずに書き、表示番号の字数をマーカーの`display-length`に書きます（[loj/v1alpha4のDISP-01](https://github.com/law-of-japan/loj-spec/blob/main/spec/v1alpha4/05-directives.md#disp-01-表示番号)）。
-- この二つの書き方は`loj/v1alpha4`で加わったものです。`loj/v1alpha3`以前の組で書いたリポジトリで要るときは、先に、そのリポジトリを`loj/v1alpha4`を含む組に上げます。
+- `heading`のマーカーと`display-length`による書き方は、`loj/v1alpha4`で加わったものです。`loj/v1alpha3`以前の組で書いたリポジトリで要るときは、先に、そのリポジトリを`loj/v1alpha4`を含む組に上げます。
 
 #### 起こし方の記録
 
@@ -160,5 +160,5 @@
 
 ### 本文の中のリンク
 
-- 従来は、本文の「第ｘ条」や「○○法」の部分にリンクを付加していましたが、これをやめます。法令の中の参照の印（L2）は、`loj/v1alpha3`で定められました（[REF-02〜07](https://github.com/law-of-japan/loj-spec/blob/main/spec/v1alpha3/08-references.md)）が、付けるかは任意です（REF-07）。このプロジェクトで印を付けるかは決めていないので、決めるまでは、本文に印もリンクも付加しません。
+- 従来は、本文の「第ｘ条」や「○○法」の部分にリンクを付加していましたが、これをやめます。法令の中の参照の印（L2）は、`loj/v1alpha3`で定められました（[REF-02〜07](https://github.com/law-of-japan/loj-spec/blob/main/spec/v1alpha4/08-references.md)）が、付けるかは任意です（REF-07）。このプロジェクトで印を付けるかは決めていないので、決めるまでは、本文に印もリンクも付加しません。
 - 原典から本文を起こすときは、旧リポジトリのリンクを含め、原典にないものを本文に持ち込みません。
