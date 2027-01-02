@@ -10,14 +10,14 @@
 
 | ファイル | schemaVersion | 仕様 |
 |---|---|---|
-| `law.yaml`と本文のMarkdown | `loj/v1alpha3` | [loj/v1alpha3](https://github.com/law-of-japan/loj-spec/blob/main/spec/v1alpha3/01-overview.md) |
+| `law.yaml`と本文のMarkdown | `loj/v1alpha4` | [loj/v1alpha4](https://github.com/law-of-japan/loj-spec/blob/main/spec/v1alpha4/01-overview.md) |
 | `history.yaml` | `loj-history/v1alpha1` | [loj-history/v1alpha1](https://github.com/law-of-japan/loj-spec/blob/main/spec/loj-history/v1alpha1/01-history.md) |
 | `glyphs.yaml` | `loj-glyphs/v1alpha2` | [loj-glyphs/v1alpha2](https://github.com/law-of-japan/loj-spec/blob/main/spec/loj-glyphs/v1alpha2/01-glyphs.md) |
-| `rebuild.yaml` | `loj-rebuild/v1alpha2`（草案） | [loj-rebuild/v1alpha2](https://github.com/law-of-japan/loj-spec/blob/main/spec/loj-rebuild/v1alpha2/01-rebuild.md) |
+| `rebuild.yaml` | `loj-rebuild/v1alpha2` | [loj-rebuild/v1alpha2](https://github.com/law-of-japan/loj-spec/blob/main/spec/loj-rebuild/v1alpha2/01-rebuild.md) |
 
-官報ではなく布告等の頒布で公布された法令（[下の節](#布告等の頒布で公布された法令)）は、`glyphs.yaml`を置かない場合も、`loj-glyphs/v1alpha2`を含む組（[組み合わせて使える版](https://github.com/law-of-japan/loj-spec/blob/main/spec/README.md#組み合わせて使える版)。上の表の組5はこれに当たります）で書きます。`loj-glyphs/v1alpha1`のGLYPH-07は字体の根拠を官報に限り、配布本と『法令全書』等の底本を記録する方法を持たないためです。既に`loj/v1alpha2`で書いたリポジトリでは、組4がこれに当たります。
+官報ではなく布告等の頒布で公布された法令（[下の節](#布告等の頒布で公布された法令)）は、`glyphs.yaml`を置かない場合も、`loj-glyphs/v1alpha2`を含む組（[組み合わせて使える版](https://github.com/law-of-japan/loj-spec/blob/main/spec/README.md#組み合わせて使える版)。上の表の組11はこれに当たります）で書きます。`loj-glyphs/v1alpha1`のGLYPH-07は字体の根拠を官報に限り、配布本と『法令全書』等の底本を記録する方法を持たないためです。既に`loj/v1alpha3`で書いたリポジトリでは組5が、`loj/v1alpha2`で書いたリポジトリでは組4がこれに当たります。
 
-`law.yaml`と本文のMarkdownの例は、`loj/v1alpha3`の[祝日法の制定時の版](https://github.com/law-of-japan/loj-spec/tree/main/conformance/loj-rebuild/v1alpha2/valid/rebuild-001/repo/versions/98mj5vgx)を参照してください。再構築報告を含む構成は、[法令リポジトリ全体の例](https://github.com/law-of-japan/loj-spec/tree/main/conformance/loj-rebuild/v1alpha2/valid/rebuild-001/repo)で確認できます。この例の`glyphs.yaml`は`loj-glyphs/v1alpha1`で書かれているので、新しく書くときは`loj-glyphs/v1alpha2`に読み替えてください。
+`law.yaml`と本文のMarkdownの例は、`loj/v1alpha4`の[国旗及び国歌に関する法律の制定時の版](https://github.com/law-of-japan/9j331epxx7/tree/main/versions/q99t5nvf)を参照してください。再構築報告を含む構成は、[法令リポジトリ全体の例](https://github.com/law-of-japan/loj-spec/tree/main/conformance/loj-rebuild/v1alpha2/valid/rebuild-001/repo)で確認できます。後の例の`law.yaml`は`loj/v1alpha3`、`glyphs.yaml`は`loj-glyphs/v1alpha1`で書かれているので、新しく書くときは`loj/v1alpha4`、`loj-glyphs/v1alpha2`に読み替えてください。
 
 本文のMarkdownについて、注意すべきことは以下です。詳細と、以下にない事項は仕様に従ってください。
 
@@ -95,8 +95,7 @@
 - 字句は、紙面のまま写し、直しません。誤植と判断した根拠（目録、前後の番号、正誤等）は、その本文を加えたコミットの本文に書きます。
 - 構造の見出しの誤植（第三節と第五節の間の「節四節」、二つ目の「第百二十條」等）は、見出しのラベルを紙面のまま書き、種類と番号を`heading`のマーカーで与えます（[loj/v1alpha4のHEAD-05](https://github.com/law-of-japan/loj-spec/blob/main/spec/v1alpha4/04-headings.md#head-05-底本の誤りのある見出し)）。
 - 号の表示番号と本文の間に区切りがない場合（「一重罪」等）は、空白を加えずに書き、表示番号の字数をマーカーの`display-length`に書きます（[loj/v1alpha4のDISP-01](https://github.com/law-of-japan/loj-spec/blob/main/spec/v1alpha4/05-directives.md#disp-01-表示番号)）。
-- `loj/v1alpha4`は草案です。公開は、loj-specの[規範とするもの](https://github.com/law-of-japan/loj-spec/blob/main/spec/README.md#規範とするもの)の表の状態が「公開」になったことで判断します。公開されるまでは、公開した版（`loj/v1alpha3`。既に`loj/v1alpha2`で書いたリポジトリでは`loj/v1alpha2`）で書いて`main`にマージしてかまいません。その場合に限り、構造の見出しのラベルを底本の誤りのない記載（目録、前後の番号等）に合わせて直し（「節四節」→「第四節」）、区切りのない号には表示番号の後に全角空白（U+3000）を入れます（「一　重罪」）。紙面にない字を置くことになるので、直した箇所ごとに、紙面の字句と、直した根拠を、そのコミットの本文と[起こし方の記録](#起こし方の記録)に書きます。レビューでは、直した箇所ごとにこの記録があることを確かめます。
-- `loj/v1alpha4`が公開されたら、そのように書いた版を`loj/v1alpha4`に上げ、見出しのラベルと号を紙面のままに戻して、`heading`のマーカーと`display-length`で書き直します。本文の字句が変わるので、`format`ではなく`correction`の変更として行います（CHG-01）。この書き直しと、この経過措置を外すことは、[#49](https://github.com/law-of-japan/loj-repository-management-guideline/issues/49)で追います。
+- この二つの書き方は`loj/v1alpha4`で加わったものです。`loj/v1alpha3`以前の組で書いたリポジトリで要るときは、先に、そのリポジトリを`loj/v1alpha4`を含む組に上げます。
 
 #### 起こし方の記録
 

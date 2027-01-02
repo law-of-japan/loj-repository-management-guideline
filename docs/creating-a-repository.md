@@ -54,7 +54,7 @@
     downloads.json             # 原典の画像等の取得元（画像等を取得した場合だけ）
   versions/
     <revision_id>/             # 版（Revision）ごとのディレクトリ
-      law.yaml                 # 版パッケージのManifest（loj/v1alpha3）
+      law.yaml                 # 版パッケージのManifest（loj/v1alpha4）
       main.md                  # 本則
       supplement.md            # 附則
       glyphs.yaml              # 字体注記（注記がある場合）
@@ -82,7 +82,7 @@
 
 本文を収録していない法令で法令リポジトリを持つ場合は、`history.yaml`だけを置き、`versions/`を置かなくてかまいません（HIST-01）。
 
-完全な例として、仕様の適合ケースの正例（[rebuild-001](https://github.com/law-of-japan/loj-spec/tree/main/conformance/loj-rebuild/v1alpha2/valid/rebuild-001/repo)、国民の祝日に関する法律。既存のリポジトリから移した例なので`rebuild.yaml`があり、`glyphs.yaml`は`loj-glyphs/v1alpha1`で書かれています。新しく書くときは`loj-glyphs/v1alpha2`とします）を参照してください。
+完全な例として、仕様の適合ケースの正例（[rebuild-001](https://github.com/law-of-japan/loj-spec/tree/main/conformance/loj-rebuild/v1alpha2/valid/rebuild-001/repo)、国民の祝日に関する法律。既存のリポジトリから移した例なので`rebuild.yaml`があり、`law.yaml`は`loj/v1alpha3`、`glyphs.yaml`は`loj-glyphs/v1alpha1`で書かれています。新しく書くときは`loj/v1alpha4`、`loj-glyphs/v1alpha2`とします）を参照してください。
 
 各ファイルの書き方は、[本文・データを書くとき](writing-data.md)を参照してください。
 
@@ -159,7 +159,7 @@ README.mdは、法令リポジトリを開いた人に、その法令が何で�
 - ワークフロー、`.gitattributes`、`.gitignore`は、[起点のコミット](#リポジトリの作成)に、最初の版と一緒に置きます。ワークフローは、`history.yaml`のないリポジトリを検査できません。
 - 後でこれらのファイルだけを加える、または更新するコミットは、`LoJ-Change: auxiliary`と宣言します（[変更の種類の宣言](committing-and-merging.md#変更の種類の宣言)）。
 
-見本は次のとおりです（[18960427-law-89](https://github.com/law-of-japan/18960427-law-89)の設定を、loj-validator 0.2.0のリリースのバイナリを使う形に改めたもの）。新しく置くときは、検査器の四つの値を、その時点で使うリリースのものに置き換えてください。
+見本は次のとおりです（[18960427-law-89](https://github.com/law-of-japan/18960427-law-89)の設定を、loj-validator 0.2.2のリリースのバイナリを使う形に改めたもの）。新しく置くときは、検査器の四つの値を、その時点で使うリリースのものに置き換えてください。
 
 ```yaml
 # .github/workflows/validate.yml
@@ -173,11 +173,11 @@ permissions:
   contents: read
 jobs:
   law:
-    uses: law-of-japan/loj-validator/.github/workflows/validate-law.yml@9a2a1e5a7b8e507173bb2e42c0540b097d223e38
+    uses: law-of-japan/loj-validator/.github/workflows/validate-law.yml@c25847988837ef33196aee1af1cfb8d6d9cbf84b
     with:
-      validator-ref: 9a2a1e5a7b8e507173bb2e42c0540b097d223e38
-      validator-version: 0.2.0
-      validator-sha256: c85491a00de1fff694f30b8fdbc396aa12f48d7e0ccc8cc2d853c9acd5299754
+      validator-ref: c25847988837ef33196aee1af1cfb8d6d9cbf84b
+      validator-version: 0.2.2
+      validator-sha256: b19bdad9827d1a2b312736b3326829ed69a54757f2f31e8e8f520e28d1b08208
       change-base: ${{ github.event.pull_request.base.sha || (!github.event.created && github.event.before) || '' }}
 ```
 
