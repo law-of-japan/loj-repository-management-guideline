@@ -12,9 +12,9 @@
 | したいこと | 変更の種類 | 確かめる文書 |
 |---|---|---|
 | 転記の誤りを直す | `correction` | [変更の種類の宣言](committing-and-merging.md#変更の種類の宣言) |
-| 官報正誤を反映する | `officialCorrection` | 同上 |
-| 記録済みの版の、欠けていた本文を補う | `restoration` | 同上 |
-| 版の取り違えを直す、版を撤回・統合・分割する | `revisionFix` | 同上 |
+| 官報正誤を反映する | `officialCorrection` | [変更の種類の宣言](committing-and-merging.md#変更の種類の宣言) |
+| 記録済みの版の、欠けていた本文を補う | `restoration` | [変更の種類の宣言](committing-and-merging.md#変更の種類の宣言) |
+| 版の取り違えを直す、版を撤回・統合・分割する | `revisionFix` | [変更の種類の宣言](committing-and-merging.md#変更の種類の宣言) |
 | 記録済みの未施行の版の、施行日の確定を記録する | `metadata` | [未施行の法令がある場合の取り扱い](writing-data.md#未施行の法令がある場合の取り扱い) |
 
 版を加える場合は、いくつ加えるかを決めます。版の単位は「一つの施行時点 × 一つの改正法令」なので、一つの改正法令でも、施行時点が分かれていれば版も分かれます（[REV-04](https://github.com/law-of-japan/loj-spec/blob/main/spec/loj-history/v1alpha1/02-revision-ids.md#rev-04-版の粒度)）。
@@ -61,12 +61,12 @@
 ## 6. コミットし、検査する
 
 1. 版を加えるコミットに、`LoJ-Change: revisionAdd`と、加えた版の`LoJ-Revisions`を宣言します（[変更の種類の宣言](committing-and-merging.md#変更の種類の宣言)、[コミットメッセージ](committing-and-merging.md#コミットメッセージ)）。
-2. 既存の版の項目や、`history.yaml`の収録範囲（`coverage`）・効力の終了（`termination`）も変えるときは、別のコミットに分けます。`revisionAdd`のコミットでは変えられません（[CHG-02](https://github.com/law-of-japan/loj-spec/blob/main/spec/common/v1alpha1/07-changes.md#chg-02-種類ごとの検査)）。
+2. 既存の版の項目や、`history.yaml`の収録範囲（`coverage`）・効力の終了（`termination`）も変えるときは、別のコミットに分けます。仕様から導いた案内で、`revisionAdd`のコミットではこれらを変えられないためです（[CHG-02](https://github.com/law-of-japan/loj-spec/blob/main/spec/common/v1alpha1/07-changes.md#chg-02-種類ごとの検査)）。
 3. PRを出す前に、手元で[loj-validator](https://github.com/law-of-japan/loj-validator/blob/main/docs/next-spec-usage.md)を実行し、版の検査（L0・L1・L3）と変更検査に合格することを確かめます。
 
 ## 7. PRを出し、マージする
 
 1. 法令リポジトリの`main`に向けてPRを出します。検証のワークフローが失敗したときは、[検証のワークフローと`.gitattributes`](creating-a-repository.md#検証のワークフローとgitattributes)で、検査の内容と、`main`が先に進んだ場合の直し方を確かめます。
-2. 先に、手順3の`loj-artifacts`のPRと、手順4の登録台帳のPRをマージします。画像等がすべての置き場所に揃うまで、法令リポジトリのPRはマージしません（[追加の手順](source-artifacts.md#追加の手順)の5）。
+2. 先に、手順3の`loj-artifacts`のPRと、手順4の登録台帳のPRをマージします。登録台帳を先にするのは仕様から導いた案内で、関係には発行済みのRecord IDしか書けないためです（[TYPE-01](https://github.com/law-of-japan/loj-spec/blob/main/spec/common/v1alpha1/05-types.md#type-01-recordref)）。画像等がすべての置き場所に揃うまで、法令リポジトリのPRはマージしません（[追加の手順](source-artifacts.md#追加の手順)の5）。
 3. SquashマージかRebaseマージで統合します。種類の違うコミットを含むPRは、Rebaseマージにします（[ブランチの取り扱い](committing-and-merging.md#ブランチの取り扱い)）。
 4. Squashマージでは、確定する前に見出しとtrailerを確かめます（[コミットメッセージ](committing-and-merging.md#コミットメッセージ)）。
