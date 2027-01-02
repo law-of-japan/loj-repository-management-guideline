@@ -7,8 +7,8 @@
 原典の画像等は、内容のハッシュ（SHA-256）だけで同一性を持たせ、保存先は記録に含めません（[DDR-040](https://github.com/law-of-japan/loj-spec/blob/main/docs/design-decisions/040-artifacts.md)）。
 
 - Sourceは「どの資料か」、Evidenceの`locator`は「資料のどこか」、Artifactは「どのバイト列か」を表します。「どこから取れるか」（保存先）は記録せず、このガイドラインで決める運用で解決します。
-- 草案の`common/v1alpha3`・`loj-history/v1alpha2`では、Sourceの`artifacts`に`digest`（`sha256:`と小文字の16進64桁）と`mediaType`を書き、Evidenceの`artifacts`からその`digest`を指します（[TYPE-02、TYPE-03](https://github.com/law-of-japan/loj-spec/blob/main/spec/common/v1alpha3/05-types.md)）。保存先のパスやURLは書きません。
-- 今のデータ（`loj-history/v1alpha1`）にはこの欄がないので、Sourceの`fixed`の文字列にハッシュを書きます（[`loj-history/v1alpha1`の間の`fixed`の書き方](#loj-historyv1alpha1の間のfixedの書き方)）。
+- 新しく書くデータ（`loj-history/v1alpha2`）では、Sourceの`artifacts`に`digest`（`sha256:`と小文字の16進64桁）と`mediaType`を書き、Evidenceの`artifacts`からその`digest`を指します（[TYPE-02、TYPE-03](https://github.com/law-of-japan/loj-spec/blob/main/spec/common/v1alpha3/05-types.md)）。保存先のパスやURLは書きません。書き方は[`artifacts`の書き方](#artifactsの書き方)にあります。
+- `loj-history/v1alpha1`で書いた既存の法令リポジトリにはこの欄がないので、Sourceの`fixed`の文字列にハッシュを書きます（[`loj-history/v1alpha1`の間の`fixed`の書き方](#loj-historyv1alpha1の間のfixedの書き方)）。
 - ハッシュの一致は、記録したときと同じバイト列であることだけを示します。官報等の真正な写しであることは示しません（TYPE-02）。出どころは[取得元の記録](#取得元の記録)で、字体を保持するかは`glyphPreservation`で示します。
 
 保存先を記録しないので、保存方式を後で変えても、法令リポジトリの正本は直さずに済みます。
@@ -91,7 +91,32 @@
 
 `docs/sources/downloads.json`は、画像を消した後も残します。取得元の記録だからです。
 
+## `artifacts`の書き方
+
+`loj-history/v1alpha2`では、取得した一つのファイルを、Sourceの`artifacts`の一つの要素に書きます（[TYPE-02](https://github.com/law-of-japan/loj-spec/blob/main/spec/common/v1alpha3/05-types.md#type-02-source)）。外部の資料に、`fixed`の文字列は使えません。
+
+```yaml
+sources:
+- id: egov-revisions
+  kind: egov
+  title: e-Gov法令API v2 法令履歴一覧 411AC0000000127（2026年12月28日取得）
+  uri: https://laws.e-gov.go.jp/api/2/law_revisions/411AC0000000127
+  artifacts:
+  - digest: sha256:b766fec3c889db4999d7c7889f220cf6e00a93c50b33dbbd762e823e7bd2ee7f
+    mediaType: application/json
+    size: 987
+    retrieved:
+      from: https://laws.e-gov.go.jp/api/2/law_revisions/411AC0000000127
+      at: '2026-12-28'
+```
+
+- `digest`と`mediaType`は必須です。仕様では任意ですが、`size`（バイト数）と`retrieved`（[取得元の記録](#取得元の記録)）も書いてください。資料の一部だけを収めるファイルには、`part`に頁やコマを書きます。
+- 同じSourceの中で、同じ`digest`を二度書きません（TYPE-02）。
+- Evidenceには、`locator`に加えて、その箇所が載っているファイルの`digest`を`artifacts`に書きます。Evidenceに書けるのは、`source`が指すSourceの`artifacts`にある`digest`だけです（TYPE-03）。原典照合は、`digest`のないEvidenceを使えません（SRCM-02）。
+
 ## `loj-history/v1alpha1`の間の`fixed`の書き方
+
+この節は、`loj-history/v1alpha1`で書いた既存の法令リポジトリのためのものです。
 
 `loj-history/v1alpha1`では、LoJの外の資料の`fixed`は、固定の手段を記述した文字列です（[TYPE-02](https://github.com/law-of-japan/loj-spec/blob/main/spec/common/v1alpha1/05-types.md)）。書式は仕様で定めていないので、`loj-history/v1alpha2`の`artifacts`へ機械的に移せるように、次の形で書きます。この形は推奨で、仕様の要件ではありません。LoJの中の資料は、これまでどおりFixedRef（mapping）で書きます。
 
@@ -128,9 +153,11 @@ sources:
 
 ## 取得元の記録
 
+`loj-history/v1alpha2`では、取得元を`artifacts`の`retrieved`に記録します。`docs/sources/downloads.json`は、置かなくてかまいません。作業の記録として置く場合は、ハッシュ、取得元、取得日を`artifacts`と一致させます。
+
 `artifacts`の`retrieved.from`（取得したURL）と`retrieved.at`（取得した年月日）は、そのバイト列の出どころの記録で、保存先ではありません（TYPE-02）。
 
-- `retrieved.from`には、実際にバイト列を取得したURL（IIIFの画像APIのURL等）を書きます。資料の閲覧ページは、Sourceの`uri`に書きます。
+- `retrieved.from`には、実際にバイト列を取得したURL（IIIFの画像APIのURL等）を書きます。図書館での印刷のスキャン等、URLのないものは、得た所と方法を書きます（例: `官報情報検索サービス（枚方市立中央図書館で印刷）`）。資料の閲覧ページは、Sourceの`uri`に書きます。
 - 共通アーカイブや手元のパスを`retrieved.from`に書いてはいけません。後で公開元の内容が変わっても、`retrieved`と`digest`は書き換えません。
 
 `loj-history/v1alpha1`の間は、取得元を法令リポジトリの`docs/sources/downloads.json`に記録します。これは正本のデータの外のファイルで（CHG-01）、`loj-history/v1alpha2`へ移すときの`retrieved`の元になります。取得したファイルごとに、次の要素を持つ項目を並べます。
