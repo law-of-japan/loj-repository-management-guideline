@@ -110,7 +110,7 @@ sources:
       at: '2026-12-28'
 ```
 
-- `digest`と`mediaType`は必須です。仕様では任意ですが、`size`（バイト数）と`retrieved`（[取得元の記録](#取得元の記録)）も書いてください。資料の一部だけを収めるファイルには、`part`に頁やコマを書きます。
+- `digest`と`mediaType`は必須です。`size`（バイト数）と`retrieved`（[取得元の記録](#取得元の記録)）は、仕様では任意ですが、書いてください。資料の一部だけを収めるファイルには、`part`に頁やコマを書きます。
 - 同じSourceの中で、同じ`digest`を二度書きません（TYPE-02）。
 - Evidenceには、`locator`に加えて、その箇所が載っているファイルの`digest`を`artifacts`に書きます。Evidenceに書けるのは、`source`が指すSourceの`artifacts`にある`digest`だけです（TYPE-03）。原典照合は、`digest`のないEvidenceを使えません（SRCM-02）。
 
