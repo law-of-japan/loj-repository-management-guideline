@@ -27,7 +27,7 @@
 
 1. どの資料から本文を起こすかを、[原典資料](writing-data.md#原典資料)で確かめます。官報ではなく布告等の頒布で公布された改正は、[布告等の頒布で公布された法令](writing-data.md#布告等の頒布で公布された法令)によります。
 2. 取得した画像等を、[追加の手順](source-artifacts.md#追加の手順)に従って`loj-artifacts`にPRで加えます。法令リポジトリにはコミットしません。
-3. 取得したURL・取得日・ハッシュを控えます。手順5で`history.yaml`の`artifacts`に書きます。`loj-history/v1alpha1`で書いたリポジトリでは、`docs/sources/downloads.json`に書きます（[取得元の記録](source-artifacts.md#取得元の記録)）。
+3. 取得したURL・取得日・ハッシュを控えます。[5. 版のデータを書く](#5-版のデータを書く)で`history.yaml`の`artifacts`に書きます。`loj-history/v1alpha1`で書いたリポジトリでは、`docs/sources/downloads.json`に書きます（[取得元の記録](source-artifacts.md#取得元の記録)）。
 
 ## 4. 改正法令を登録台帳に登録する
 

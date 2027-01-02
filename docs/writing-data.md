@@ -18,7 +18,7 @@
 
 官報ではなく布告等の頒布で公布された法令（[下の節](#布告等の頒布で公布された法令)）は、`glyphs.yaml`を置かない場合も、`loj-glyphs/v1alpha2`以降を含む組（[組み合わせて使える版](https://github.com/law-of-japan/loj-spec/blob/main/spec/README.md#組み合わせて使える版)。上の表の組13はこれに当たります）で書きます。`loj-glyphs/v1alpha1`のGLYPH-07は字体の根拠を官報に限り、配布本と『法令全書』等の底本を記録する方法を持たないためです。既に書いたリポジトリでは、`loj/v1alpha4`の組11、`loj/v1alpha3`の組5、`loj/v1alpha2`の組4もこれに当たります。
 
-組13で書いた例は、[国旗及び国歌に関する法律の法令リポジトリ](https://github.com/law-of-japan/9j331epxx7)を参照してください。再構築報告を含む構成は、[法令リポジトリ全体の例](https://github.com/law-of-japan/loj-spec/tree/main/conformance/loj-rebuild/v1alpha2/valid/rebuild-001/repo)で確認できます。後の例は組3で書かれているので、再構築報告のほかのファイルは、上の表の版で書いてください。
+組13で書いた例は、[国旗及び国歌に関する法律の法令リポジトリ](https://github.com/law-of-japan/9j331epxx7)を参照してください。再構築報告を含む構成は、[法令リポジトリ全体の例](https://github.com/law-of-japan/loj-spec/tree/main/conformance/loj-rebuild/v1alpha2/valid/rebuild-001/repo)で確認できます。後の例は組3で書かれているので、再構築報告以外のファイルは、上の表の版で書いてください。
 
 本文のMarkdownについて、注意すべきことは以下です。詳細と、以下にない事項は仕様に従ってください。
 

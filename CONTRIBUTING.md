@@ -20,7 +20,7 @@
   | 登録台帳のRecord（`records/<Record ID>.yaml`） | `loj-registry/v1alpha1` |
 
 - 再構築報告は、従来の形式の既存のリポジトリから移したRecordにだけ置きます。組13に付けられる再構築報告の版は`loj-rebuild/v1alpha2`です。
-- 既に別の組（`loj/v1alpha2`の組1、`loj/v1alpha3`の組5、`loj/v1alpha4`と`loj-history/v1alpha1`の組11等）で書いた法令リポジトリは、そのままでかまいません。一つの法令リポジトリの中では、版を加えるときも、同じ組の版で書きます。組を上げる場合の順序とコミットの分け方は、[字体注記の仕様](https://github.com/law-of-japan/loj-spec/blob/main/spec/loj-glyphs/v1alpha3/01-glyphs.md)の冒頭にあります。組11からは、履歴マニフェストとすべての字体注記を、一つの`metadata`のコミットで移します。
+- 既に別の組（`loj/v1alpha2`の組1、`loj/v1alpha3`の組5、`loj/v1alpha4`と`loj-history/v1alpha1`の組11等）で書いた法令リポジトリは、そのままでかまいません。一つの法令リポジトリの中では、版を加えるときも、同じ組の版で書きます。組を上げる場合の順序とコミットの分け方は、[字体注記の仕様](https://github.com/law-of-japan/loj-spec/blob/main/spec/loj-glyphs/v1alpha3/01-glyphs.md)の冒頭にあります。組5からは、先に版パッケージを`migration`のコミットで移して組11にします。組11からは、履歴マニフェストとすべての字体注記を、一つの`metadata`のコミットで移します。
 - `loj/v1alpha1`は凍結した版です。新しいデータを`loj/v1alpha1`で書かないでください。
 - 従来の形式（このガイドラインの以前の版に従ったもの）の既存の法令リポジトリは、原典から作り直して新しい形式へ移します。手順は[従来の形式の既存のリポジトリを移すとき](docs/migrating-legacy-repositories.md)を参照してください。ただし、既存の法令リポジトリの移行は、仕様の検査器ができてから始めます。検査器がないと、移したデータが仕様に適合することを確かめられないためです。
 

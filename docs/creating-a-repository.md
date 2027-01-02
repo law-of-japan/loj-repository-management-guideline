@@ -85,7 +85,7 @@
 
 本文を収録していない法令で法令リポジトリを持つ場合は、`history.yaml`だけを置き、`versions/`を置かなくてかまいません（HIST-01）。
 
-完全な例として、[国旗及び国歌に関する法律の法令リポジトリ](https://github.com/law-of-japan/9j331epxx7)を参照してください。既存のリポジトリから移した例は、仕様の適合ケースの正例（[rebuild-001](https://github.com/law-of-japan/loj-spec/tree/main/conformance/loj-rebuild/v1alpha2/valid/rebuild-001/repo)、国民の祝日に関する法律）にあります。この例は組3で書かれているので、`rebuild.yaml`のほかのファイルは、[各ファイルの内容と書式](writing-data.md#各ファイルの内容と書式)の表の版で書いてください。
+完全な例として、[国旗及び国歌に関する法律の法令リポジトリ](https://github.com/law-of-japan/9j331epxx7)を参照してください。既存のリポジトリから移した例は、仕様の適合ケースの正例（[rebuild-001](https://github.com/law-of-japan/loj-spec/tree/main/conformance/loj-rebuild/v1alpha2/valid/rebuild-001/repo)、国民の祝日に関する法律）にあります。この例は組3で書かれているので、`rebuild.yaml`以外のファイルは、[各ファイルの内容と書式](writing-data.md#各ファイルの内容と書式)の表の版で書いてください。
 
 各ファイルの書き方は、[本文・データを書くとき](writing-data.md)を参照してください。
 
