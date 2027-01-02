@@ -2,6 +2,8 @@
 
 本文、`law.yaml`、`history.yaml`、`glyphs.yaml`等を書くときに確かめてほしい規則です。参加する前に、[CONTRIBUTING.md](../CONTRIBUTING.md)を読んでください。ファイルの置き場所は、[法令リポジトリを作るとき](creating-a-repository.md#ファイル構成)を参照してください。
 
+拡大や見比べ方のコツ、照合する字の選び方、気をつけたい組版は、規則とは別に[原典を写すときの参考](transcription-tips.md)にまとめています。
+
 ## 各ファイルの内容と書式
 
 各ファイルは、それぞれのschemaVersionの仕様に従って書いてください。
