@@ -33,7 +33,7 @@
 
    `history.yaml`の最上位のフィールド（`schemaVersion`、`record`、`coverage`、`termination`等）をファイルごと作れる`revisionAdd`は、最初のコミットだけです（CHG-02）。起点をREADMEだけにすると、後の`revisionAdd`では最上位のフィールドを作れず、最上位のフィールドだけを`metadata`で先に作ると、`revisions`が空の、仕様に適合しない記録版が`main`の履歴に残ります（HIST-02）。そのため、起点のコミットに最初の版までを置き、mainブランチのどのコミットの記録版も、それだけで検査できるようにします。
 4. 起点はPRを通らず、CIも起点のコミットの変更検査を行いません（[検証のワークフローと`.gitattributes`](#検証のワークフローとgitattributes)）。pushする前に、ローカルで[loj-validator](https://github.com/law-of-japan/loj-validator/blob/main/docs/next-spec-usage.md)を実行し、L3と、`--base`を省いた変更検査（最初のコミットからの検査）に合格することを確かめてください。本文を収録する版がある場合は、L0・L1にも合格することを確かめます。本文のない版だけの起点では、L0・L1の対象がなく、検査器は終了コード3（合格した対象なし）を返します。
-5. 組織のルールセットがある場合は、起点のpushを行える担当者を事前に確認します。作成したGitHubリポジトリを `origin` として登録し、`git push -u origin main` で起点のコミットを公開します。GitHubの既定のブランチが `main` であることを確認します。リポジトリで直接pushを制限するブランチ保護を設定する場合は、この時点で設定します。そこから作業ブランチを切ってください。以後の変更は[PRでマージします](committing-and-merging.md)。
+5. 組織のルールセットがある場合は、起点のpushを行える担当者を事前に確認します。作成したGitHubリポジトリを `origin` として登録し、`git push -u origin main` で起点のコミットを公開します。GitHubの既定のブランチが `main` であることを確認します。リポジトリで直接pushを制限するブランチ保護を設定する場合は、この時点で設定します。そこから作業ブランチを切ってください。以後の変更は[PRでマージします](committing-and-merging.md)。次の版を加える手順は、[新しい版を加えるとき](adding-a-revision.md)にあります。
 
 本文を収録しない法令（改正法等）で、関係の起点になるだけのものは、登録台帳への登録だけでよく、法令リポジトリを作らなくてかまいません。
 
